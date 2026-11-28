@@ -91,7 +91,7 @@ namespace TsMap.Eucatur
             {
                 var mods = string.Join(",", m.ModsCarregados().Select(x => "\"" + x.Replace("\\", "/").Replace("\"", "'") + "\""));
                 File.WriteAllText(Path.Combine(dir, "mapa-info.json"),
-                    "{\"gerado\":\"" + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", inv) + "\",\"mods\":[" + mods + "],\"versaoExportador\":7}",
+                    "{\"gerado\":\"" + DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", inv) + "\",\"mods\":[" + mods + "],\"versaoExportador\":8}",
                     new UTF8Encoding(false));
             }
             catch (Exception ex) { Logger.Instance.Warning($"[pontos] mapa-info falhou: {ex.Message}"); }

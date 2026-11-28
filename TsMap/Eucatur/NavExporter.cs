@@ -18,6 +18,8 @@ namespace TsMap.Eucatur
     ///   edges:     [[deNo, paraNo, item, comprimento, tipo(0 estrada / 1 cruzamento), [x1,z1,...]], ...]
     ///   companies: [[empresa, cidade, x, z, itemDoPrefab, [nosDeEntrada]], ...]
     ///   cities:    [[token, nome, x, z], ...]
+    ///   balsas:    { portos: [[token, x, z, no, trem(0/1)], ...], linhas: [[tokenA, tokenB, [x1,z1,...]], ...] }
+    ///              (v8: balsas e o trem do Eurotunnel — o GPS liga os portos; antes, Reino Unido, Escandinavia etc. ficavam ilhados)
     /// </summary>
     public static class NavExporter
     {
@@ -141,6 +143,34 @@ namespace TsMap.Eucatur
                 companyJson.Add(sbc.ToString());
             }
 
+            // Balsas (v8): portos (o item de balsa/trem e o no da estrada dele) e as linhas entre eles
+            var portoJson = new List<string>();
+            var portosVistos = new HashSet<ulong>();
+            foreach (var fi in m.FerryConnections)
+            {
+                try
+                {
+                    if (fi.Nodes == null || fi.Nodes.Count == 0) continue;
+                    var no = NodeIndex(fi.Nodes[0]);
+                    var nd = m.GetNodeByUid(fi.Nodes[0]);
+                    var px = nd != null ? nd.X : fi.X;
+                    var pz = nd != null ? nd.Z : fi.Z;
+                    portosVistos.Add(fi.FerryPortId);
+                    portoJson.Add("[\"" + ScsToken.TokenToString(fi.FerryPortId) + "\"," + F(px) + "," + F(pz) + "," + no.ToString(Inv) + "," + (fi.Train ? "1" : "0") + "]");
+                }
+                catch (Exception ex) { Logger.Instance.Warning($"[navegacao] porto 0x{fi.Uid:X} ignorado: {ex.Message}"); }
+            }
+            var linhaJson = new List<string>();
+            foreach (var c in m.FerryConnectionList)
+            {
+                if (c.StartPortLocation.IsEmpty || c.EndPortLocation.IsEmpty) continue;
+                if (!portosVistos.Contains(c.StartPortToken) || !portosVistos.Contains(c.EndPortToken)) continue;
+                var pts = new List<string> { F(c.StartPortLocation.X), F(c.StartPortLocation.Y) };
+                foreach (var p in c.Connections) { pts.Add(F(p.X)); pts.Add(F(p.Z)); }
+                pts.Add(F(c.EndPortLocation.X)); pts.Add(F(c.EndPortLocation.Y));
+                linhaJson.Add("[\"" + ScsToken.TokenToString(c.StartPortToken) + "\",\"" + ScsToken.TokenToString(c.EndPortToken) + "\",[" + string.Join(",", pts) + "]]");
+            }
+
             Directory.CreateDirectory(dir);
             var path = Path.Combine(dir, "navegacao.json");
             var cityCount = 0;
@@ -175,7 +205,11 @@ namespace TsMap.Eucatur
                     w.Write("\","); w.Write(F(city.X)); w.Write(','); w.Write(F(city.Z)); w.Write(']');
                     cityCount++;
                 }
-                w.Write("]}");
+                w.Write("],\"balsas\":{\"portos\":[");
+                w.Write(string.Join(",", portoJson));
+                w.Write("],\"linhas\":[");
+                w.Write(string.Join(",", linhaJson));
+                w.Write("]}}");
             }
 
             var pontos = 0;
@@ -184,7 +218,7 @@ namespace TsMap.Eucatur
 
             var size = new FileInfo(path).Length / (1024.0 * 1024.0);
             var resumo = $"Navegacao exportada: {nodes.Count} nos, {roadEdges} trechos de estrada, {prefabEdges} conversoes em cruzamentos, " +
-                         $"{companyJson.Count} empresas, {cityCount} cidades ({size:0.0} MB). Prefabs sem curvas: {prefabsSemCurva}, sem ligacao: {prefabsSemLigacao}.\n" +
+                         $"{companyJson.Count} empresas, {cityCount} cidades, {portoJson.Count} portos e {linhaJson.Count} linhas de balsa/trem ({size:0.0} MB). Prefabs sem curvas: {prefabsSemCurva}, sem ligacao: {prefabsSemLigacao}.\n" +
                          $"Pontos parecidos com radar/lombada/etc.: {pontos} (veja pontos-resumo.txt)." +
                          (m.ArquivosIgnorados > 0
                              ? $"\n\nATENCAO: {m.ArquivosIgnorados} arquivos de definicao do mapa nao puderam ser lidos (mapa protegido ou falta uma parte do mapa na lista de mods). Confira se as estradas e cidades estao completas."

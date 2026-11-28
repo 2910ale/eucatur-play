@@ -663,6 +663,9 @@ namespace TsMap
             return _citiesLookup.ContainsKey(cityId) ? _citiesLookup[cityId] : null;
         }
 
+        /// <summary>Eucatur: todas as ligações de balsa/trem (cada par de portos uma vez).</summary>
+        public IReadOnlyList<TsFerryConnection> FerryConnectionList => _ferryConnectionLookup;
+
         public List<TsFerryConnection> LookupFerryConnection(ulong ferryPortId)
         {
             return _ferryConnectionLookup.Where(item => item.StartPortToken == ferryPortId).ToList();

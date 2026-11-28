@@ -12,6 +12,7 @@ namespace TsMap.TsItem
         public ulong FerryPortId { get; private set; }
 
         private bool _train;
+        public bool Train => _train; // Eucatur: balsa x trem (Eurotunnel)
 
         public TsFerryItem(TsSector sector, int startOffset) : base(sector, startOffset)
         {
