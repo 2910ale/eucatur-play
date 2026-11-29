@@ -803,7 +803,8 @@ function Accounts({ status, next, back }: { status: HostStatus | null; next(): v
   const signOut = useSignOut(signedIn, youtubeSignOut)
   const words = useWords()
   const w = words.accounts
-  useScreenAt('youtube', GLOW.youtube, signingIn ? banner(w.signingIn, true) : null)
+  // As Contas (Accounts.tsx): the room's screen on the home screen, not in the streaming app.
+  useScreenAt('home', GLOW.youtube, signingIn ? banner(w.signingIn, true) : null)
   return (
     <Panel
       place="side"
@@ -885,7 +886,7 @@ function ServiceSignIn({
   const words = useWords()
   const w = words.accounts
   const s = words[service]
-  useScreenAt(it.app, it.glow, signingIn ? banner(s.signingIn, true) : null)
+  useScreenAt('home', it.glow, signingIn ? banner(s.signingIn, true) : null)
   return (
     <Panel
       place="side"

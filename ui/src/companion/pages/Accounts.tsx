@@ -70,7 +70,10 @@ export function Accounts({ status, cw, signedIn }: PageProps) {
   const [shown, setShown] = useState<Service>('youtube')
   const signingIn = ORDER.find((service) => SERVICES[service].signingIn(status)) ?? null
   const service = SERVICES[signingIn ?? shown]
-  useScreenAt(service.app, service.glow, signingIn ? banner(service.words(words).signingIn, true) : null)
+  // Eucatur Play (owner 2026-11-29: the window crashed, STATUS_BREAKPOINT, every time Contas opened): the room's
+  // screen no longer opens the streaming app itself (YouTube's player in the room's screen took the window down);
+  // it stays on the home screen, in the service's colour.
+  useScreenAt('home', service.glow, signingIn ? banner(service.words(words).signingIn, true) : null)
   return (
     <Panel place="page" title={cw.accounts.title} sub={cw.accounts.sub}>
       <Group place={4}>
