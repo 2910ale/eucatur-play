@@ -202,6 +202,12 @@ export function EucaturLayer({ shown }: { shown: boolean }) {
           setWarning(shownWarning)
           if (urgent) beep()
         }
+      } else if (data.tipo === 'eucatur:inicio') {
+        // nov/2026: the tablet's own button back to the app grid (owner: "hard to find the sidebar")
+        go({ type: 'pressHome' })
+      } else if (data.tipo === 'eucatur:caminhao') {
+        // ...and to the truck's own screen, the game's GPS (not on WestPlay's tablet: setTruckScreen ignores it)
+        useCabin.getState().setTruckScreen(true)
       } else if (data.tipo === 'eucatur:midia') {
         // nov/2026: the phone driving the cab's screen (remoto.ts)
         obeyRemote(data)
@@ -235,7 +241,18 @@ export function EucaturLayer({ shown }: { shown: boolean }) {
     if (last && (nodes.length - 1) % step !== 0) points.push(Math.round(last.position[0]), Math.round(last.position[1]))
     try {
       // nov/2026: the Eucatur Play's version goes along (the site warns when there's a newer one)
-      tablet.postMessage({ tipo: 'eucatur:rotaJogo', id: route?.id ?? null, pontos: points.length >= 4 ? points : null, versao: EUCATUR_VERSION }, origin)
+      tablet.postMessage(
+        {
+          tipo: 'eucatur:rotaJogo',
+          id: route?.id ?? null,
+          pontos: points.length >= 4 ? points : null,
+          versao: EUCATUR_VERSION,
+          // What the tablet may ask of the cab (it shows its buttons for them): the app grid, and the truck's screen
+          // where there is one.
+          recursos: useLive.getState().screenLayout === 'tablet' ? ['inicio'] : ['inicio', 'caminhao'],
+        },
+        origin,
+      )
       sentRoute.current = { id: route?.id ?? null, at: Date.now() }
     } catch {
       // The page has gone.

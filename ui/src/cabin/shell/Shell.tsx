@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { type CSSProperties, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { isInHost, postToHost } from '../../shared/host'
 import { cursorArea } from './cursorArea'
 import { useLook, useLookChanges, useOemStrip, useScreenProfile } from '../state/hooks'
@@ -96,7 +96,30 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
   const onTablet = useCabin(
     (state) => state.navigation.route.kind === 'app' && state.navigation.route.app === 'eucatur',
   )
-  const peek = useSidebarPeek(watching || onTablet, carplay)
+  const peeking = useSidebarPeek(watching || onTablet, carplay)
+  // On the Eucatur tablet, a handle at the left edge always shows where the sidebar is (owner 2026-11-28: "sometimes
+  // hard to find the sidebar"; the pointer over the tablet's page never reaches the cab, so the edge alone didn't
+  // always bring it out). Pressed, the sidebar stays out until a press elsewhere (the page included: the cab's
+  // window loses the focus to it) or another screen.
+  const [pinned, setPinned] = useState(false)
+  useEffect(() => {
+    if (!pinned) return
+    const away = (event: PointerEvent) => {
+      const target = event.target as Element | null
+      if (!target?.closest?.('.sidebar, .sidebar-handle')) setPinned(false)
+    }
+    const blur = () => setPinned(false)
+    window.addEventListener('pointerdown', away, true)
+    window.addEventListener('blur', blur)
+    return () => {
+      window.removeEventListener('pointerdown', away, true)
+      window.removeEventListener('blur', blur)
+    }
+  }, [pinned])
+  useEffect(() => {
+    if (!onTablet) setPinned(false)
+  }, [onTablet])
+  const peek = peeking || (onTablet && pinned)
   useEffect(() => {
     // Brought back, it goes again as soon as it's left, without the wait it has as YouTube opens.
     if (peek) useYouTube.setState({ holdSidebar: false })
@@ -147,6 +170,19 @@ export function Shell({ children, overlay, entering = false }: ShellProps) {
         <Wallpaper src={wallpaperSrc} />
         <div className={entering ? 'carplay-content entering' : 'carplay-content'}>
           <Sidebar />
+          {onTablet && (
+            <button
+              type="button"
+              className={peek ? 'sidebar-handle hidden' : 'sidebar-handle'}
+              aria-label="Apps"
+              tabIndex={peek ? -1 : 0}
+              onClick={() => setPinned(true)}
+            >
+              <svg viewBox="0 0 10 16" width="13" height="21" aria-hidden>
+                <path d="M3 2l5 6-5 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          )}
           {children}
           <Player />
           <Keyboard />

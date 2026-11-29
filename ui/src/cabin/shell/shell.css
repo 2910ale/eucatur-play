@@ -632,3 +632,35 @@ body,
     transform 450ms var(--motion-ease),
     visibility 0s;
 }
+
+/* Eucatur Play (owner 2026-11-28: "sometimes hard to find the sidebar that goes back to the home screen"): on the
+   Eucatur tablet a handle at the left edge, always seen; pointed at, the sidebar comes out (the edge's peek), and
+   pressed, it stays out (Shell.tsx). Narrow and in the middle of the edge: clear of the tablet's own buttons. */
+.sidebar-handle {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: 50%;
+  width: 26px;
+  height: 132px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  border-left: none;
+  border-radius: 0 14px 14px 0;
+  background: rgb(255 255 255 / 0.2);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+  transition:
+    opacity 300ms var(--motion-ease),
+    translate 300ms var(--motion-ease);
+}
+
+.sidebar-handle.hidden {
+  opacity: 0;
+  translate: -100% -50%;
+  pointer-events: none;
+}
