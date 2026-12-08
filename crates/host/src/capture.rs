@@ -13,7 +13,7 @@
 //! copied. The mailbox's lock is never held across GPU work: WGC may call in while holding the device's
 //! lock, and a lock held across a copy (which takes the device's lock) would deadlock against it.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -82,6 +82,21 @@ pub struct Capture {
     light: Cell<f32>,
     drawn_light: Cell<f32>,
     dim_failed: Cell<bool>,
+    /// The phone mirror's copy of the page's frame (`espelho.rs`; made the first time someone watches), and how
+    /// many frames of the page's have been kept (the mirror's sent again only when it changed).
+    device: ID3D11Device,
+    mirror: RefCell<Option<Mirror>>,
+    clean_seq: Cell<u64>,
+}
+
+/// A copy of the page's frame for the phone, read a turn or more after it's made (as [`UnderCursor`]'s).
+struct Mirror {
+    staging: ID3D11Texture2D,
+    width: u32,
+    height: u32,
+    waiting: bool,
+    at: Option<Instant>,
+    seen: u64,
 }
 
 impl Capture {
@@ -148,7 +163,98 @@ impl Capture {
             light: Cell::new(1.0),
             drawn_light: Cell::new(1.0),
             dim_failed: Cell::new(false),
+            device: gpu.device.clone(),
+            mirror: RefCell::new(None),
+            clean_seq: Cell::new(0),
         })
+    }
+
+    /// The phone mirror (`espelho.rs`): the page's last frame as read from a copy made a turn or more before (the GPU
+    /// never waited on); and, `wanted` (someone's watching and the last has gone out), a new copy made when it's due
+    /// (every [`crate::espelho::FRAME_EVERY`] at most, and only when the page changed, or [`crate::espelho::FRAME_AGAIN`]
+    /// went by). Nobody watching, the copy's let go.
+    pub fn mirror(&self, wanted: bool, now: Instant) -> Option<crate::espelho::Frame> {
+        let mut slot = self.mirror.borrow_mut();
+        if !wanted && slot.as_ref().is_none_or(|m| !m.waiting) {
+            *slot = None;
+            return None;
+        }
+        if slot.is_none() {
+            let desc = D3D11_TEXTURE2D_DESC {
+                Width: self.shared.width,
+                Height: self.shared.height,
+                MipLevels: 1,
+                ArraySize: 1,
+                Format: DXGI_FORMAT_B8G8R8A8_UNORM,
+                SampleDesc: DXGI_SAMPLE_DESC { Count: 1, Quality: 0 },
+                Usage: D3D11_USAGE_STAGING,
+                BindFlags: 0,
+                CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+                MiscFlags: 0,
+            };
+            let mut staging = None;
+            // SAFETY: the host's live device; the description is a local.
+            if unsafe { self.device.CreateTexture2D(&desc, None, Some(&mut staging)) }.is_err() {
+                return None;
+            }
+            *slot = Some(Mirror {
+                staging: staging?,
+                width: self.shared.width,
+                height: self.shared.height,
+                waiting: false,
+                at: None,
+                seen: 0,
+            });
+        }
+        let mirror = slot.as_mut()?;
+        if mirror.waiting {
+            // SAFETY: the readable texture is ours, mapped for reading and unmapped after; rows read within the mapped
+            // pitch and the texture's size.
+            unsafe {
+                let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+                let read = self.context.Map(
+                    &mirror.staging,
+                    0,
+                    D3D11_MAP_READ,
+                    D3D11_MAP_FLAG_DO_NOT_WAIT.0 as u32,
+                    Some(&mut mapped),
+                );
+                // The GPU not done with it yet: read next turn.
+                if read.is_err() {
+                    return None;
+                }
+                let row = mirror.width as usize * 4;
+                let mut pixels = Vec::with_capacity(row * mirror.height as usize);
+                for y in 0..mirror.height as usize {
+                    pixels.extend_from_slice(std::slice::from_raw_parts(
+                        (mapped.pData as *const u8).add(y * mapped.RowPitch as usize),
+                        row,
+                    ));
+                }
+                self.context.Unmap(&mirror.staging, 0);
+                mirror.waiting = false;
+                return Some(crate::espelho::Frame { width: mirror.width, height: mirror.height, stride: row, pixels });
+            }
+        }
+        if !wanted || !self.has_clean.get() {
+            return None;
+        }
+        let since = mirror.at.map(|at| now.saturating_duration_since(at));
+        let due = since.is_none_or(|since| {
+            since >= crate::espelho::FRAME_EVERY
+                && (self.clean_seq.get() != mirror.seen || since >= crate::espelho::FRAME_AGAIN)
+        });
+        if due {
+            // SAFETY: both textures are alive and the same size and format; the readable one isn't mapped.
+            unsafe {
+                self.context.CopyResource(&mirror.staging, &self.clean);
+                self.context.Flush();
+            }
+            mirror.waiting = true;
+            mirror.at = Some(now);
+            mirror.seen = self.clean_seq.get();
+        }
+        None
     }
 
     /// The screen's light from now on (0 to 1 of full: `brightness::light`); the last frame goes out again with it.
@@ -254,6 +360,7 @@ impl Capture {
             self.context.CopySubresourceRegion(&self.clean, 0, 0, 0, 0, frame, 0, Some(&region));
         }
         self.has_clean.set(true);
+        self.clean_seq.set(self.clean_seq.get().wrapping_add(1));
         self.compose(cursor, squeeze)
     }
 

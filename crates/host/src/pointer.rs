@@ -25,6 +25,7 @@ use westplay_shared::PointerBlock;
 use windows::Win32::Foundation::POINT;
 
 use crate::cursor::Mouse;
+use crate::espelho::{Touch, TouchKind};
 use crate::safari::Rect;
 use crate::webview::OffscreenWebView;
 
@@ -76,7 +77,14 @@ pub struct Pointer {
     /// Whether the game's parking camera covered the screen with a button held that hasn't been let go since: as the
     /// camera goes, that button isn't pressed on the page (it was pressed on the camera).
     held_through_cover: bool,
+    /// The phone mirror's touches not yet applied (`espelho.rs`), and when the last came (a drag the phone never let go
+    /// of is let go after [`REMOTE_HOLD`]).
+    remote: Vec<Touch>,
+    remote_at: Option<Instant>,
 }
+
+/// How long a press from the phone is held at most with nothing more from it (its "let go" lost on the way).
+const REMOTE_HOLD: Duration = Duration::from_secs(4);
 
 /// A web page shown in the cab (Safari's tab), where the mouse reaches it: its rectangle of the cabin page (page
 /// pixels; its own pixels from its top left), less where the cab draws over it (`covers`: the cab's there), and its
@@ -119,7 +127,15 @@ impl Pointer {
             web_press: None,
             web_clicks: 1,
             held_through_cover: false,
+            remote: Vec::new(),
+            remote_at: None,
         }
+    }
+
+    /// The phone's touches (`espelho.rs`), applied at the next [`Pointer::update`]: while the player isn't using the
+    /// screen in the game (the interaction key held there wins) and the parking camera doesn't cover it.
+    pub fn push_remote(&mut self, touches: Vec<Touch>) {
+        self.remote.extend(touches);
     }
 
     /// The input from the plugin (`active`: the interaction key held; `buttons` held), as the page gets it while the
@@ -191,27 +207,7 @@ impl Pointer {
         let keys = self.virtual_keys();
         let now = Instant::now();
         for (kind, data) in events {
-            match (&web, to_web) {
-                (Some(web), true) => {
-                    let zoom = web.zoom.max(0.1);
-                    let (x, y) = (f64::from(self.x - web.area.x) / zoom, f64::from(self.y - web.area.y) / zoom);
-                    if kind == LEFT_DOWN || kind == RIGHT_DOWN {
-                        self.web_clicks = clicks_after(self.web_press, self.web_clicks, now, x, y);
-                        self.web_press = Some((now, x, y));
-                    }
-                    if let Some(event) = web_event(kind, data, x, y, self.buttons, self.web_clicks) {
-                        let _ = web.view.devtools("Input.dispatchMouseEvent", &event);
-                    } else if kind == COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE {
-                        let _ =
-                            web.view.send_mouse(kind, COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE, 0, POINT::default());
-                    }
-                }
-                (None, true) => {}
-                (_, false) => {
-                    let point = POINT { x: self.x as i32, y: self.y as i32 };
-                    let _ = webview.send_mouse(kind, keys, data, point);
-                }
-            }
+            self.dispatch(kind, data, keys, webview, web.as_ref(), to_web, now);
         }
         // A button pressed stays where it was pressed until it's let go.
         self.held_on_web = match (self.buttons, self.held_on_web) {
@@ -219,12 +215,111 @@ impl Pointer {
             (_, None) => Some(to_web),
             (_, held) => held,
         };
+        // The phone's touches, while the screen isn't the game's player's (nor under the parking camera).
+        let remote = std::mem::take(&mut self.remote);
+        if !self.active && !covered {
+            for touch in remote {
+                self.apply_remote(touch, webview, web.as_ref(), now);
+            }
+            // A press from the phone whose "let go" never came.
+            if self.buttons != 0 && self.remote_at.is_some_and(|at| now.duration_since(at) > REMOTE_HOLD) {
+                let touch = Touch { kind: TouchKind::Up, x: self.x / self.width, y: self.y / self.height };
+                self.apply_remote(touch, webview, web.as_ref(), now);
+            }
+        }
         Mouse {
             active: self.active,
             x: self.x,
             y: self.y,
             pressed: self.buttons & PointerBlock::LEFT != 0,
             used: input.dx != 0 || input.dy != 0 || input.wheel != 0 || self.buttons != buttons,
+        }
+    }
+
+    /// Sends one mouse event at the cursor: to the web page shown (`to_web`: DevTools input, in its CSS pixels), else
+    /// to the cabin page.
+    #[allow(clippy::too_many_arguments)]
+    fn dispatch(
+        &mut self,
+        kind: COREWEBVIEW2_MOUSE_EVENT_KIND,
+        data: u32,
+        keys: COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS,
+        webview: &OffscreenWebView,
+        web: Option<&WebArea<'_>>,
+        to_web: bool,
+        now: Instant,
+    ) {
+        match (web, to_web) {
+            (Some(web), true) => {
+                let zoom = web.zoom.max(0.1);
+                let (x, y) = (f64::from(self.x - web.area.x) / zoom, f64::from(self.y - web.area.y) / zoom);
+                if kind == LEFT_DOWN || kind == RIGHT_DOWN {
+                    self.web_clicks = clicks_after(self.web_press, self.web_clicks, now, x, y);
+                    self.web_press = Some((now, x, y));
+                }
+                if let Some(event) = web_event(kind, data, x, y, self.buttons, self.web_clicks) {
+                    let _ = web.view.devtools("Input.dispatchMouseEvent", &event);
+                } else if kind == COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE {
+                    let _ = web.view.send_mouse(kind, COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE, 0, POINT::default());
+                }
+            }
+            (None, true) => {}
+            (_, false) => {
+                let point = POINT { x: self.x as i32, y: self.y as i32 };
+                let _ = webview.send_mouse(kind, keys, data, point);
+            }
+        }
+    }
+
+    /// One touch from the phone: the cursor put where it touched, and the page's mouse events for it (a tap a click;
+    /// a drag pressed, moved, let go; scrolling the wheel), to the web page shown or the cabin page as the mouse's.
+    fn apply_remote(&mut self, touch: Touch, webview: &OffscreenWebView, web: Option<&WebArea<'_>>, now: Instant) {
+        self.remote_at = Some(now);
+        self.x = (touch.x.clamp(0.0, 1.0) * self.width).min(self.width - 1.0);
+        self.y = (touch.y.clamp(0.0, 1.0) * self.height).min(self.height - 1.0);
+        let mut events = vec![(COREWEBVIEW2_MOUSE_EVENT_KIND_MOVE, 0)];
+        match touch.kind {
+            TouchKind::Tap => {
+                events.push((LEFT_DOWN, 0));
+                events.push((COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP, 0));
+            }
+            TouchKind::Down if self.buttons & PointerBlock::LEFT == 0 => events.push((LEFT_DOWN, 0)),
+            TouchKind::Up if self.buttons & PointerBlock::LEFT != 0 => {
+                events.push((COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP, 0));
+            }
+            // The phone's finger up the screen (positive): the page down, as the wheel turned towards the player.
+            TouchKind::Wheel(counts) if counts != 0 => {
+                events.push((COREWEBVIEW2_MOUSE_EVENT_KIND_WHEEL, counts.saturating_neg() as u32));
+            }
+            _ => {}
+        }
+        let to_web = self.route(web.map(|web| web.contains(self.x, self.y)));
+        if to_web != self.on_web {
+            let leave = COREWEBVIEW2_MOUSE_EVENT_VIRTUAL_KEYS_NONE;
+            if self.on_web {
+                if let Some(web) = web {
+                    let _ = web.view.send_mouse(COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE, leave, 0, POINT::default());
+                }
+            } else {
+                let _ = webview.send_mouse(COREWEBVIEW2_MOUSE_EVENT_KIND_LEAVE, leave, 0, POINT::default());
+            }
+            self.on_web = to_web;
+        }
+        for (kind, data) in events {
+            if kind == LEFT_DOWN {
+                self.buttons |= PointerBlock::LEFT;
+            } else if kind == COREWEBVIEW2_MOUSE_EVENT_KIND_LEFT_BUTTON_UP {
+                self.buttons &= !PointerBlock::LEFT;
+            }
+            let keys = self.virtual_keys();
+            self.dispatch(kind, data, keys, webview, web, to_web, now);
+            if kind == LEFT_DOWN {
+                self.held_on_web = Some(to_web);
+            }
+        }
+        if self.buttons == 0 {
+            self.held_on_web = None;
+            self.remote_at = None;
         }
     }
 
