@@ -857,3 +857,116 @@ button {
 .cp-keybind[data-listening] {
   box-shadow: inset 0 0 0 2px var(--blue);
 }
+
+/* ---------- Eucatur Play: the central's pages (the site's), where the screen and the page were ---------- */
+
+/* With the central's rows the list is longer: rows a little shorter, and it scrolls if the window can't hold it. */
+.cp-list:has(.cp-group-eucatur) {
+  gap: 9px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.cp-list:has(.cp-group-eucatur) .cp-row {
+  height: 34px;
+  flex: none;
+}
+.cp-group-eucatur .cp-row b {
+  color: #7fe0a4;
+}
+.cp-group-eucatur .cp-row[data-here] b,
+.cp-group-eucatur .cp-row:hover b {
+  color: #b9f5cf;
+}
+
+.cp[data-eucatur] .ts {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.cp-eucatur {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  left: 230px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0d1418;
+  box-shadow:
+    0 18px 50px rgb(0 0 0 / 0.55),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  animation: ob-in 500ms var(--ease) backwards;
+}
+
+.cp-eucatur-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 8px 0 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.cp-eucatur-bar b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.cp-eucatur-gap {
+  flex: 1;
+}
+
+.cp-eucatur-dim {
+  color: var(--text-faint);
+}
+
+.cp-eucatur-bar button,
+.cp-eucatur-note button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.08);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.cp-eucatur-bar button:hover,
+.cp-eucatur-note button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.cp-eucatur iframe {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #0d1418;
+}
+
+.cp-eucatur-note {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 30px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+
+.cp-eucatur-note b {
+  color: var(--text);
+  font-size: 16px;
+}

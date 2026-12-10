@@ -15,6 +15,7 @@ import { MapPage } from './pages/MapPage'
 import { screenState } from './pages/page'
 import { ScreenPage } from './pages/ScreenPage'
 import { Setup } from './pages/Setup'
+import { EUCATUR_SECTIONS, type EucaturId, EucaturPane } from './pages/EucaturPane'
 import { Support } from './pages/Support'
 import { LanguageSheet } from './pages/LanguageSheet'
 import { UninstallSheet } from './pages/UninstallSheet'
@@ -148,6 +149,8 @@ function Room({
   const words = wordsFor(code)
   const cw = companionWords(code)
   const [section, setSection] = useState<SectionId>('screen')
+  // Eucatur Play: one of the central's pages (the site's), open in place of the section's page and the screen.
+  const [eucatur, setEucatur] = useState<EucaturId | null>(null)
   const [leaving, setLeaving] = useState(false)
   const [phase, setPhase] = useState<Phase>(tutorial ?? 'room')
   // The screen comes out of the dive the onboarding ended in, to where the phase has it.
@@ -248,13 +251,19 @@ function Room({
   }, [mapKey, demo.ready, send])
 
   const open = (next: SectionId) => {
-    if (next === section || leaving) return
+    if ((next === section && !eucatur) || leaving) return
+    if (eucatur) {
+      setEucatur(null)
+      setSection(next)
+      return
+    }
     setLeaving(true)
     window.setTimeout(() => {
       setSection(next)
       setLeaving(false)
     }, LEAVE_MS)
   }
+  const openEucatur = (next: EucaturId) => setEucatur(next)
 
   const tilt = (event: React.PointerEvent) => {
     const box = root.current?.getBoundingClientRect()
@@ -303,6 +312,7 @@ function Room({
       data-power={powered || undefined}
       data-leaving-pc={leavingPc || undefined}
       data-phase={phase}
+      data-eucatur={(phase === 'room' && eucatur) || undefined}
       style={{ '--section-glow': SECTION_GLOW[section] } as CSSProperties}
       onPointerMove={tilt}
     >
@@ -342,6 +352,8 @@ function Room({
               <SectionList
                 section={section}
                 open={open}
+                eucatur={phase === 'room' ? eucatur : null}
+                openEucatur={phase === 'room' ? openEucatur : null}
                 cw={cw}
                 words={words}
                 status={status}
@@ -352,14 +364,19 @@ function Room({
                 mapProgress={mapProgress}
               />
             )}
-            {roomShown && section === 'screen' && <ScreenPage {...page} />}
-            {roomShown && section === 'controls' && <Controls {...page} />}
-            {roomShown && section === 'customize' && <Customize {...page} />}
-            {roomShown && section === 'accounts' && <Accounts {...page} />}
-            {roomShown && section === 'map' && <MapPage {...page} />}
-            {roomShown && section === 'setup' && <Setup {...page} />}
-            {roomShown && section === 'about' && <About {...page} />}
-            {roomShown && section === 'support' && <Support {...page} />}
+            {phase === 'room' && eucatur && <EucaturPane id={eucatur} />}
+            {roomShown && !(phase === 'room' && eucatur) && (
+              <>
+                {section === 'screen' && <ScreenPage {...page} />}
+                {section === 'controls' && <Controls {...page} />}
+                {section === 'customize' && <Customize {...page} />}
+                {section === 'accounts' && <Accounts {...page} />}
+                {section === 'map' && <MapPage {...page} />}
+                {section === 'setup' && <Setup {...page} />}
+                {section === 'about' && <About {...page} />}
+                {section === 'support' && <Support {...page} />}
+              </>
+            )}
             {phase === 'tour' && (
               <TourCard cw={cw} section={section} last={section === TOUR[TOUR.length - 1]} next={nextInTour} />
             )}
@@ -394,6 +411,8 @@ function Room({
 function SectionList({
   section,
   open,
+  eucatur,
+  openEucatur,
   cw,
   words,
   status,
@@ -405,6 +424,9 @@ function SectionList({
 }: {
   section: SectionId
   open(section: SectionId): void
+  /** Eucatur Play: the central's page open (`null`: none), and opening one (`null`: not offered, as in the tour). */
+  eucatur: EucaturId | null
+  openEucatur: ((id: EucaturId) => void) | null
   cw: CompanionWords
   words: Words
   status: HostStatus | null
@@ -420,10 +442,11 @@ function SectionList({
   const state = screenState(status)
   const keyName = useKeyName(settings.settings?.interaction.key ?? DEFAULT_KEY, words)
 
+  const here = eucatur ? `e-${eucatur}` : section
   useLayoutEffect(() => {
-    const row = list.current?.querySelector<HTMLElement>(`[data-section="${section}"]`)
+    const row = list.current?.querySelector<HTMLElement>(`[data-section="${here}"]`)
     if (row) setLit({ top: row.offsetTop, height: row.offsetHeight })
-  }, [section])
+  }, [here])
 
   const value: Record<SectionId, string> = {
     screen:
@@ -467,6 +490,23 @@ function SectionList({
         </span>
       </header>
       {lit && <i className="cp-lit" style={{ top: lit.top, height: lit.height }} />}
+      {openEucatur && (
+        <div className="cp-group cp-group-eucatur">
+          {EUCATUR_SECTIONS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              className="cp-row ob-in"
+              style={n(place++)}
+              data-section={`e-${id}`}
+              data-here={id === eucatur || undefined}
+              onClick={() => openEucatur(id)}
+            >
+              <b>{label}</b>
+            </button>
+          ))}
+        </div>
+      )}
       {SECTIONS.map((group, g) => (
         <div key={g} className="cp-group">
           {group.map((id) => (
@@ -476,7 +516,7 @@ function SectionList({
               className="cp-row ob-in"
               style={n(place++)}
               data-section={id}
-              data-here={id === section || undefined}
+              data-here={(!eucatur && id === section) || undefined}
               onClick={() => open(id)}
             >
               <b>{cw.sections[id]}</b>

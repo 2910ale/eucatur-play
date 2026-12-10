@@ -164,6 +164,61 @@ fn eucatur_install(app: AppHandle) -> Result<(), String> {
     std::process::Command::new(&installer).spawn().map(|_| ()).map_err(|error| error.to_string())
 }
 
+/// Eucatur Play: the community's site, where the companion's Eucatur pages (Servidores, Mapa, Meu perfil,
+/// Downloads) come from. Only its own pages are opened.
+const EUCATUR_SITES: [&str; 2] = ["https://telemetria.comunidadeucatur.top/", "https://comunidadeucatur.top/"];
+
+/// A page of the site (`/central-eucatur/servidores?central=1`), checked: a path on it, no other site.
+fn eucatur_path(path: &str) -> Result<&str, String> {
+    let ok = path.starts_with('/')
+        && !path.starts_with("//")
+        && path.len() < 300
+        && path.chars().all(|c| c.is_ascii_alphanumeric() || "/-_.?=&#%".contains(c));
+    if ok { Ok(path) } else { Err("Página inválida.".into()) }
+}
+
+fn percent(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => (b as char).to_string(),
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Eucatur Play: a one-time sign-in link to the site's page `path`, from the Ponte Eucatur on this PC (its local
+/// API's `/cabine-link`, asked from here: the companion's page itself isn't let in). The page opens signed in, in
+/// the companion's frame.
+#[tauri::command]
+async fn eucatur_link(path: String) -> Result<String, String> {
+    let path = eucatur_path(&path)?.to_owned();
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some((status, body)) = westplay_host::espelho::ponte_get("/cabine-link") else {
+            return Err("ponte".to_owned());
+        };
+        let answer: serde_json::Value = serde_json::from_slice(&body).unwrap_or_default();
+        let url = answer.get("url").and_then(serde_json::Value::as_str).unwrap_or_default();
+        if status != 200 || answer.get("ok").and_then(serde_json::Value::as_bool) != Some(true) || url.is_empty() {
+            let reason = answer.get("erro").and_then(serde_json::Value::as_str).unwrap_or("A Ponte não deu o link.");
+            return Err(reason.to_owned());
+        }
+        if !EUCATUR_SITES.iter().any(|site| url.starts_with(site)) {
+            return Err("A Ponte deu um endereço que não é o do site da Eucatur.".to_owned());
+        }
+        Ok(format!("{url}{}ir={}", if url.contains('?') { '&' } else { '?' }, percent(&path)))
+    })
+    .await
+    .map_err(|error| error.to_string())?
+}
+
+/// Eucatur Play: the site's page `path` in the player's browser (bigger than the companion's window).
+#[tauri::command]
+fn eucatur_open(path: String) -> Result<(), String> {
+    let path = eucatur_path(&path)?;
+    westplay_host::browser::open(&format!("{}{}", EUCATUR_SITES[0].trim_end_matches('/'), path));
+    Ok(())
+}
+
 /// WestPlay's pages elsewhere, at the foot of the companion's list.
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -282,6 +337,8 @@ fn main() {
             open_support_page,
             open_westplay_support_page,
             eucatur_install,
+            eucatur_link,
+            eucatur_open,
             open_social,
             app_log_place,
             customize::customize_list,

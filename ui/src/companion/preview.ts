@@ -385,6 +385,15 @@ export function answer(command: string, args?: Record<string, unknown>): Promise
       return later(undefined)
     case 'eucatur_install':
       return later(undefined)
+    // Eucatur Play: the central's pages, from a local copy of the site (`?site=http://localhost:4103`), or the
+    // Ponte not open (`?ponte=off`).
+    case 'eucatur_link':
+      if (query.get('ponte') === 'off') return Promise.reject('ponte')
+      return Promise.resolve(
+        `${query.get('site') ?? 'https://telemetria.comunidadeucatur.top'}${String(args?.path ?? '/')}`,
+      )
+    case 'eucatur_open':
+      return Promise.resolve()
     case 'app_log_place':
       return later('C:\\Users\\Player\\Documents\\WestPlay\\logs\\app.log')
     case 'youtube_sign_out':

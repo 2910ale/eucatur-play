@@ -235,6 +235,11 @@ pub fn encode(frame: &Frame) -> Option<(u32, u32, Vec<u8>)> {
     Some((dw, dh, jpeg))
 }
 
+/// A GET to the Ponte's local API (the companion's Eucatur pages ask it for their sign-in link): its status and body.
+pub fn ponte_get(path: &str) -> Option<(u16, Vec<u8>)> {
+    request("GET", path, &[], None)
+}
+
 /// One request to the Ponte (HTTP/1.1, the connection closed after): its status and body; `None` if the Ponte's not
 /// there (not running, or older than 0.72: it answers 404, given as such).
 fn request(method: &str, path: &str, headers: &[(&str, String)], body: Option<&[u8]>) -> Option<(u16, Vec<u8>)> {

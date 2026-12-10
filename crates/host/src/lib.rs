@@ -11,7 +11,7 @@ mod brightness;
 mod camera;
 mod capture;
 mod cursor;
-mod espelho;
+pub mod espelho;
 pub mod customize;
 pub mod elevate;
 pub mod instancia;
