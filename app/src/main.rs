@@ -6,6 +6,7 @@
 mod customize;
 mod maps;
 mod overlay;
+mod servidores;
 mod setup;
 mod update;
 
@@ -321,6 +322,8 @@ fn main() {
         .register_asynchronous_uri_scheme_protocol(maps::SCHEME, maps::serve)
         .register_asynchronous_uri_scheme_protocol(maps::CUSTOMIZE_SCHEME, maps::serve_customize)
         .invoke_handler(tauri::generate_handler![
+            servidores::eucatur_meus_mods,
+            servidores::eucatur_abrir_jogo,
             companion_ready,
             window_in_front,
             room_held,

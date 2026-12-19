@@ -138,6 +138,39 @@ export function EucaturPane({ id }: { id: EucaturId }) {
     [],
   )
 
+  // dez/2026: the site's Servidores page (in the frame) asks the app for what only the PC knows — the player's
+  // profiles and mods, to compare with a server's — and to open the game (see app/src/servidores.rs). Only its
+  // own frame, from the site, is answered; in a plain browser the page doesn't get an answer and doesn't offer it.
+  useEffect(() => {
+    const siteOrigin = new URL(SITE).origin
+    const answer = (event: MessageEvent) => {
+      const from = frame.current?.contentWindow
+      const message = event.data as { eucPlay?: number; id?: number; acao?: string; resp?: boolean } | null
+      if (!from || event.source !== from || event.origin !== siteOrigin) return
+      if (!message || message.eucPlay !== 1 || message.resp || typeof message.id !== 'number') return
+      const reply = (dados: unknown, erro?: string) =>
+        from.postMessage({ eucPlay: 1, resp: true, id: message.id, dados, erro }, siteOrigin)
+      const run = async () => {
+        switch (message.acao) {
+          case 'ola':
+            return { app: 'Eucatur Play', recursos: ['mods', 'abrir'] }
+          case 'mods':
+            return call<unknown>('eucatur_meus_mods')
+          case 'abrir':
+            return { jaAberto: await call<boolean>('eucatur_abrir_jogo') }
+          default:
+            throw new Error('Pedido desconhecido.')
+        }
+      }
+      run().then(
+        (dados) => reply(dados),
+        (error) => reply(null, typeof error === 'string' ? error : String((error as Error)?.message ?? error)),
+      )
+    }
+    window.addEventListener('message', answer)
+    return () => window.removeEventListener('message', answer)
+  }, [])
+
   const signIn = async () => {
     try {
       const { data } = await api<{ ok?: boolean; codigo?: string; segredo?: string; caminho?: string; erro?: string }>(

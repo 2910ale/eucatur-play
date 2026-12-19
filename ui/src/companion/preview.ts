@@ -394,6 +394,25 @@ export function answer(command: string, args?: Record<string, unknown>): Promise
       )
     case 'eucatur_open':
       return Promise.resolve()
+    // Servidores: a sample profile (ProMods and a bus pack) and the game closed.
+    case 'eucatur_meus_mods':
+      return later({
+        jogoAberto: false,
+        perfis: [
+          {
+            nome: 'Motorista Eucatur',
+            mapa: 'europe',
+            jogadoEm: Date.now() - 3600000,
+            selecionado: false,
+            mods: [
+              { pacote: 'promods-def-v276', nome: 'ProMods Definition' },
+              { pacote: 'mod_workshop_package.00000000ABCDEF12', nome: 'Pack de Ônibus Eucatur' },
+            ],
+          },
+        ],
+      })
+    case 'eucatur_abrir_jogo':
+      return later(false)
     case 'app_log_place':
       return later('C:\\Users\\Player\\Documents\\WestPlay\\logs\\app.log')
     case 'youtube_sign_out':
