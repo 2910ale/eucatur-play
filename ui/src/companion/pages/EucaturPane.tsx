@@ -11,7 +11,7 @@ import { call, IN_APP } from '../bridge'
  * ponte") — "Entrar com Discord" once, in the browser, like signing a TV in; its token stays on this PC.
  */
 
-export type EucaturId = 'servidores' | 'mapa' | 'linhas' | 'perfil' | 'downloads'
+export type EucaturId = 'servidores' | 'mapa' | 'linhas' | 'perfil' | 'editar' | 'downloads'
 
 export const EUCATUR_SECTIONS: { id: EucaturId; label: string; path: string; publica: boolean }[] = [
   { id: 'servidores', label: 'Servidores', path: '/central-eucatur/servidores?central=1', publica: true },
@@ -19,6 +19,8 @@ export const EUCATUR_SECTIONS: { id: EucaturId; label: string; path: string; pub
   // dez/2026: gerador de linhas de ônibus (a Ponte 0.73+ coloca a linha no save)
   { id: 'linhas', label: 'Criar linha', path: '/linhas-onibus?central=1', publica: false },
   { id: 'perfil', label: 'Meu perfil', path: '/central-eucatur/perfil?central=1', publica: false },
+  // dez/2026: editor de save do ETS2/ATS (Bus Tools) nativo, sem internet — não é página do site.
+  { id: 'editar', label: 'Editar perfil', path: '', publica: true },
   { id: 'downloads', label: 'Downloads e mods', path: '/central-eucatur/downloads?central=1', publica: true },
 ]
 

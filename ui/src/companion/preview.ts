@@ -394,6 +394,10 @@ export function answer(command: string, args?: Record<string, unknown>): Promise
       )
     case 'eucatur_open':
       return Promise.resolve()
+    case 'eucatur_abrir_link':
+    case 'eucatur_login_janela':
+    case 'eucatur_login_fechar':
+      return Promise.resolve()
     // Servidores: a sample profile (ProMods and a bus pack) and the game closed.
     case 'eucatur_meus_mods':
       return later({
@@ -413,6 +417,21 @@ export function answer(command: string, args?: Record<string, unknown>): Promise
       })
     case 'eucatur_abrir_jogo':
       return later(false)
+    // Editar perfil (Bus Tools nativo): um perfil e um save de exemplo, com valores para editar.
+    case 'eucatur_perfis_saves':
+      return later([
+        { dir: 'C:/Exemplo/profiles/5350', nome: 'SP CHEFE', nuvem: false, jogadoEm: Date.now(), saves: [{ folder: '16', mtime: Date.now() }] },
+      ])
+    case 'eucatur_save_ler':
+      return later(
+        Array.from(
+          new TextEncoder().encode(
+            'SiiNunit\n{\neconomy : _nameless.aa {\n bus_experience_points: 12000\n experience_points: 50000\n adr: 5\n long_duty: 1\n tight_schedule: 2\n satisfaction_decrease: 0\n low_acceleration: 1\n satisfaction_increase: 0\n ecodriving: 0\n long_dist: 3\n heavy: 1\n fragile: 0\n urgent: 0\n mechanical: 2\n}\n\nbank : _nameless.bb {\n money_account: 1500000\n}\n\n}\n',
+          ),
+        ),
+      )
+    case 'eucatur_save_gravar':
+      return later({ ok: true, jogoAberto: false, backup: 'SP_CHEFE_16_backup_game.sii', mtime: Date.now() })
     case 'app_log_place':
       return later('C:\\Users\\Player\\Documents\\WestPlay\\logs\\app.log')
     case 'youtube_sign_out':

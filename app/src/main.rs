@@ -7,6 +7,7 @@ mod customize;
 mod maps;
 mod overlay;
 mod painel;
+mod perfil;
 mod servidores;
 mod setup;
 mod update;
@@ -221,6 +222,49 @@ fn eucatur_open(path: String) -> Result<(), String> {
     Ok(())
 }
 
+/// Eucatur Play: a download link of a mod or app (an http/https address) in the player's browser, to fetch the
+/// file. Only http/https; any other scheme is refused. Used by the native Downloads screen.
+#[tauri::command]
+fn eucatur_abrir_link(url: String) -> Result<(), String> {
+    if !(url.starts_with("https://") || url.starts_with("http://")) || url.len() > 500 {
+        return Err("Link inválido.".into());
+    }
+    westplay_host::browser::open(&url);
+    Ok(())
+}
+
+/// Eucatur Play: a sign-in window inside the app (no external browser). It loads a page of the site (the code
+/// confirmation / Discord sign-in); the player signs in with Discord there once and this PC stays connected.
+/// Only a page of the Eucatur site is allowed. Owner 2026-12-20: "login do Discord por dentro".
+#[tauri::command]
+fn eucatur_login_janela(app: AppHandle, url: String) -> Result<(), String> {
+    if !EUCATUR_SITES.iter().any(|site| url.starts_with(site)) {
+        return Err("Endereço de login inválido.".into());
+    }
+    let endereco: tauri::Url = url.parse().map_err(|_| "Endereço de login inválido.".to_owned())?;
+    const LABEL: &str = "euc-login";
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let _ = window.navigate(endereco);
+        let _ = window.show();
+        let _ = window.set_focus();
+        return Ok(());
+    }
+    tauri::WebviewWindowBuilder::new(&app, LABEL, tauri::WebviewUrl::External(endereco))
+        .title("Entrar — Eucatur Play")
+        .inner_size(480.0, 760.0)
+        .build()
+        .map_err(|error| error.to_string())?;
+    Ok(())
+}
+
+/// Closes the sign-in window (the player signed in, or gave up).
+#[tauri::command]
+fn eucatur_login_fechar(app: AppHandle) {
+    if let Some(window) = app.get_webview_window("euc-login") {
+        let _ = window.close();
+    }
+}
+
 /// WestPlay's pages elsewhere, at the foot of the companion's list.
 #[derive(serde::Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -328,6 +372,9 @@ fn main() {
             servidores::eucatur_favoritos,
             painel::eucatur_painel_fechar,
             painel::eucatur_conectar,
+            perfil::eucatur_perfis_saves,
+            perfil::eucatur_save_ler,
+            perfil::eucatur_save_gravar,
             companion_ready,
             window_in_front,
             room_held,
@@ -346,6 +393,9 @@ fn main() {
             eucatur_install,
             eucatur_link,
             eucatur_open,
+            eucatur_abrir_link,
+            eucatur_login_janela,
+            eucatur_login_fechar,
             open_social,
             app_log_place,
             customize::customize_list,
