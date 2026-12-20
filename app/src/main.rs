@@ -6,6 +6,7 @@
 mod customize;
 mod maps;
 mod overlay;
+mod painel;
 mod servidores;
 mod setup;
 mod update;
@@ -324,6 +325,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             servidores::eucatur_meus_mods,
             servidores::eucatur_abrir_jogo,
+            painel::eucatur_painel_fechar,
+            painel::eucatur_conectar,
             companion_ready,
             window_in_front,
             room_held,
@@ -401,6 +404,7 @@ fn main() {
             app.manage(std::sync::Mutex::new(host));
             update::watch(app.handle());
             overlay::make(app.handle());
+            painel::make(app.handle());
             // Opened again: show this one's window.
             let showing = app.handle().clone();
             westplay_host::instancia::listen(move || {

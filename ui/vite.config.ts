@@ -104,6 +104,8 @@ export default defineConfig({
         cabin: resolve(import.meta.dirname, 'cabin.html'),
         // Eucatur Play (nov/2026): the warnings over the game (a see-through window, app/src/overlay.rs).
         aviso: resolve(import.meta.dirname, 'aviso.html'),
+        // Eucatur Play (dez/2026): the Eucatur panel over the game, F9 (app/src/painel.rs).
+        painel: resolve(import.meta.dirname, 'painel.html'),
       },
     },
   },

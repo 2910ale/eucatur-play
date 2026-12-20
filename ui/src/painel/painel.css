@@ -1,0 +1,14 @@
+/* Eucatur Play (dez/2026): the Eucatur panel over the game — the site's page fills the window. */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #0b1215;
+  overflow: hidden;
+}
+#site {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
