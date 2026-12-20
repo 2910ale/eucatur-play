@@ -325,6 +325,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             servidores::eucatur_meus_mods,
             servidores::eucatur_abrir_jogo,
+            servidores::eucatur_favoritos,
             painel::eucatur_painel_fechar,
             painel::eucatur_conectar,
             companion_ready,
