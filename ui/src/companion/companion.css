@@ -2456,3 +2456,121 @@ button {
 .cp-bank-ext .dir b.credito { color: #3cc6a0; }
 .cp-bank-ext .dir b.debito { color: var(--text); }
 .cp-bank-ext .dir span { font-size: 10px; color: var(--text-faint); display: block; }
+
+/* ---------- EucaturBank: Pix + senha ---------- */
+.cp-bank-trava { max-width: 320px; margin: 24px auto; text-align: center; }
+.cp-bank-trava .cad { font-size: 40px; }
+.cp-bank-trava h2 { margin: 8px 0 2px; font-size: 18px; }
+.cp-bank-trava p { color: var(--text-dim); font-size: 13px; margin: 0 0 14px; }
+.cp-bank-pin {
+  width: 160px;
+  text-align: center;
+  font: 700 24px var(--num, inherit);
+  letter-spacing: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  margin-bottom: 12px;
+}
+.cp-bank-acoes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.cp-bank-acoes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-bank-acoes button:hover { background: var(--fill-strong); }
+.cp-bank-acoes button span { font-size: 18px; line-height: 1; }
+
+.cp-bank-painel {
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  background: var(--fill);
+  padding: 14px 16px 16px;
+  margin-bottom: 16px;
+}
+.cp-bank-painel .ph { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cp-bank-painel .ph b { font-size: 15px; }
+.cp-bank-painel .ph button { border: 0; background: transparent; cursor: pointer; font-size: 16px; color: var(--text-dim); }
+.cp-bank-form { display: flex; flex-direction: column; gap: 10px; }
+.cp-bank-form .dica { font-size: 12px; color: var(--text-dim); margin: 0; }
+.cp-bank-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-dim); font-weight: 600; }
+.cp-bank-form input {
+  padding: 9px 11px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--bg, #0e1317);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+}
+.cp-bank-form input:disabled { opacity: 0.6; }
+.cp-bank-ok {
+  margin-top: 4px;
+  padding: 11px;
+  border: 0;
+  border-radius: 12px;
+  background: #f2b630;
+  color: #1a1206;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.cp-bank-ok:disabled { opacity: 0.5; cursor: default; }
+.cp-bank-codigo { display: flex; flex-direction: column; gap: 8px; }
+.cp-bank-codigo code {
+  display: block;
+  word-break: break-all;
+  font-size: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--fill-strong);
+  border: 1px dashed var(--hairline);
+}
+.cp-bank-codigo button {
+  align-self: flex-start;
+  padding: 7px 14px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-bank-conf { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px 12px; background: var(--bg, #0e1317); }
+.cp-bank-conf > div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 13px; }
+.cp-bank-conf span { color: var(--text-faint); }
+.cp-bank-tabs { display: flex; gap: 8px; }
+.cp-bank-tabs button {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--fill);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cp-bank-tabs button.on { background: #f2b630; color: #1a1206; border-color: #f2b630; }
+.cp-srv-note.cp-srv-ok { color: #3cc6a0; }
