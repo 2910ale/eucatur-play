@@ -24,12 +24,13 @@ const ATALHOS: Atalho[] = [
   { id: 'editar', ic: '🎚️', nome: 'Editar perfil do jogo', nativo: true },
   { id: 'servidores', ic: '🚍', nome: 'Servidores', nativo: true },
   { id: 'downloads', ic: '⬇️', nome: 'Downloads e mods', nativo: true },
-  { id: null, ic: '📄', nome: 'Documentos (NF/MV)', nativo: false },
-  { id: null, ic: '📦', nome: 'Minhas cargas', nativo: false },
-  { id: null, ic: '⏱️', nome: 'Tacógrafo', nativo: false },
+  { id: 'docs', ic: '📄', nome: 'Documentos (NF/MV)', nativo: true },
+  { id: 'tacografo', ic: '⏱️', nome: 'Tacógrafo', nativo: true },
   { id: 'cnh', ic: '🪪', nome: 'CNH Virtual', nativo: true },
   { id: 'banco', ic: '🏦', nome: 'EucaturBank', nativo: true },
-  { id: null, ic: '🏆', nome: 'Carreira e conquistas', nativo: false },
+  { id: 'carreira', ic: '🏁', nome: 'Carreira e liga', nativo: true },
+  { id: 'conquistas', ic: '🏆', nome: 'Conquistas', nativo: true },
+  { id: 'pontos', ic: '⭐', nome: 'Pontuação', nativo: true },
 ]
 
 export function EucaturPerfil({ abrir }: { abrir?: (id: EucaturId) => void }) {

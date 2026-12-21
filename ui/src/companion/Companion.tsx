@@ -24,6 +24,11 @@ import { EucaturLinhas } from './pages/EucaturLinhas'
 import { EucaturMapa } from './pages/EucaturMapa'
 import { EucaturCnh } from './pages/EucaturCnh'
 import { EucaturBank } from './pages/EucaturBank'
+import { EucaturDocs } from './pages/EucaturDocs'
+import { EucaturTacografo } from './pages/EucaturTacografo'
+import { EucaturCarreira } from './pages/EucaturCarreira'
+import { EucaturConquistas } from './pages/EucaturConquistas'
+import { EucaturPontos } from './pages/EucaturPontos'
 import { Support } from './pages/Support'
 import { LanguageSheet } from './pages/LanguageSheet'
 import { UninstallSheet } from './pages/UninstallSheet'
@@ -380,6 +385,11 @@ function Room({
             {phase === 'room' && eucatur === 'mapa' && <EucaturMapa />}
             {phase === 'room' && eucatur === 'cnh' && <EucaturCnh abrir={openEucatur} />}
             {phase === 'room' && eucatur === 'banco' && <EucaturBank abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'docs' && <EucaturDocs abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'tacografo' && <EucaturTacografo abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'carreira' && <EucaturCarreira abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'conquistas' && <EucaturConquistas abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'pontos' && <EucaturPontos abrir={openEucatur} />}
             {phase === 'room' &&
               eucatur &&
               eucatur !== 'servidores' &&
@@ -389,7 +399,12 @@ function Room({
               eucatur !== 'linhas' &&
               eucatur !== 'mapa' &&
               eucatur !== 'cnh' &&
-              eucatur !== 'banco' && <EucaturPane id={eucatur} />}
+              eucatur !== 'banco' &&
+              eucatur !== 'docs' &&
+              eucatur !== 'tacografo' &&
+              eucatur !== 'carreira' &&
+              eucatur !== 'conquistas' &&
+              eucatur !== 'pontos' && <EucaturPane id={eucatur} />}
             {roomShown && !(phase === 'room' && eucatur) && (
               <>
                 {section === 'screen' && <ScreenPage {...page} />}

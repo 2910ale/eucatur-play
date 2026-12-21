@@ -2574,3 +2574,109 @@ button {
 }
 .cp-bank-tabs button.on { background: #f2b630; color: #1a1206; border-color: #f2b630; }
 .cp-srv-note.cp-srv-ok { color: #3cc6a0; }
+
+/* ---------- Documentos (NF/MV) ---------- */
+.cp-doc-card { border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); padding: 14px 16px; margin-bottom: 14px; }
+.cp-doc-card .cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.cp-doc-card .tag { font-size: 12px; font-weight: 700; color: #f2b630; }
+.cp-doc-card .situ { font-size: 11px; color: var(--text-dim); text-align: right; }
+.cp-doc-card .rota { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.cp-doc-card .rota i { color: var(--text-faint); font-style: normal; }
+.cp-doc-card .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-dim); margin: 8px 0; }
+.cp-doc-card .etapas { display: flex; flex-direction: column; gap: 4px; margin: 8px 0; }
+.cp-doc-card .et { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-faint); }
+.cp-doc-card .et i { width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-style: normal; background: var(--fill-strong); color: var(--text-dim); }
+.cp-doc-card .et.ok { color: var(--text); }
+.cp-doc-card .et.ok i { background: #2b8a5f; color: #fff; }
+.cp-doc-card .et.ag i { background: #f2b630; color: #1a1206; }
+.cp-doc-card .et.ag { color: var(--text); }
+.cp-doc-card .rodape { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--text-faint); border-top: 1px solid var(--hairline); padding-top: 8px; margin-top: 6px; }
+.cp-doc-card .verif { color: #3cc6a0; }
+.cp-doc-hist { list-style: none; margin: 0; padding: 0; }
+.cp-doc-hist li { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--hairline); }
+.cp-doc-hist li:last-child { border-bottom: 0; }
+.cp-doc-hist .ic { font-size: 20px; }
+.cp-doc-hist .meio { flex: 1; min-width: 0; }
+.cp-doc-hist .meio b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-doc-hist .meio span { font-size: 11px; color: var(--text-faint); }
+.cp-doc-hist .dir { text-align: right; }
+.cp-doc-hist .dir b { font-size: 12px; }
+.cp-doc-hist .dir span { display: block; font-size: 11px; color: var(--text-dim); }
+
+/* ---------- Tacógrafo ---------- */
+.cp-tac-status { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--fill); border: 1px solid var(--hairline); margin-bottom: 14px; }
+.cp-tac-status .bolinha { width: 10px; height: 10px; border-radius: 50%; background: var(--text-faint); }
+.cp-tac-status.dir .bolinha { background: #3cc6a0; }
+.cp-tac-status.pau .bolinha { background: #f2b630; }
+.cp-tac-status.des .bolinha { background: #5aa9e6; }
+.cp-tac-status b { font-size: 16px; }
+.cp-tac-status .off { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+.cp-tac-barra { margin-bottom: 12px; }
+.cp-tac-barra .top { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+.cp-tac-barra .trk { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
+.cp-tac-barra .trk i { display: block; height: 100%; background: #5aa9e6; }
+.cp-tac-barra .trk.ok i { background: #3cc6a0; }
+.cp-tac-barra .trk.amar i { background: #f2b630; }
+.cp-tac-barra .trk.verm i { background: #e5736e; }
+.cp-tac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.cp-tac-grid > div { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; background: var(--fill); }
+.cp-tac-grid span { display: block; font-size: 10px; color: var(--text-faint); margin-bottom: 3px; }
+.cp-tac-grid b { font-size: 15px; }
+.cp-tac-grid b.ruim { color: #e5736e; }
+
+/* ---------- Carreira ---------- */
+.cp-car-topo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.cp-car-topo > div { border: 1px solid var(--hairline); border-radius: 14px; padding: 12px 14px; background: var(--fill); }
+.cp-car-topo .divis { border-left-width: 4px; }
+.cp-car-topo span { display: block; font-size: 11px; color: var(--text-faint); margin-bottom: 3px; }
+.cp-car-topo b { font-size: 20px; font-weight: 800; }
+.cp-car-topo b small { font-size: 11px; font-weight: 600; color: var(--text-dim); margin-left: 4px; }
+.cp-car-topo b.peq { font-size: 13px; font-weight: 600; }
+.cp-car-liga { list-style: none; margin: 0; padding: 0; }
+.cp-car-liga li { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 8px; font-size: 13px; }
+.cp-car-liga li.eu { background: rgba(242, 182, 48, 0.12); }
+.cp-car-liga .pos { width: 30px; color: var(--text-dim); font-weight: 700; }
+.cp-car-liga .nome { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-car-liga .km { color: var(--text-faint); font-size: 11px; }
+.cp-car-liga .pts { font-weight: 700; }
+.cp-car-liga .z { font-style: normal; font-size: 10px; }
+.cp-car-liga .z.up { color: #3cc6a0; }
+.cp-car-liga .z.dn { color: #e5736e; }
+.cp-car-cursos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cp-car-cursos li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--hairline); border-radius: 10px; font-size: 13px; }
+.cp-car-cursos .ic { font-size: 16px; }
+.cp-car-cursos b { flex: 1; }
+.cp-car-cursos .st { font-size: 11px; color: var(--text-faint); }
+.cp-car-cursos li.ok .st { color: #3cc6a0; }
+.cp-car-cursos li.venc .st { color: #e5736e; }
+
+/* ---------- Conquistas ---------- */
+.cp-conq-trofeus { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-conq-trofeus li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--fill); }
+.cp-conq-trofeus .ic { font-size: 24px; }
+.cp-conq-trofeus b { display: block; font-size: 14px; }
+.cp-conq-trofeus span { font-size: 11px; color: var(--text-faint); }
+.cp-conq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+.cp-conq-grid > div { border: 1px solid var(--hairline); border-radius: 12px; padding: 12px 10px; background: var(--fill); text-align: center; }
+.cp-conq-grid b { display: block; font-size: 18px; font-weight: 800; }
+.cp-conq-grid b small { font-size: 10px; font-weight: 600; color: var(--text-dim); }
+.cp-conq-grid span { font-size: 10px; color: var(--text-faint); }
+
+/* ---------- Pontuação ---------- */
+.cp-pts-nivel { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); margin-bottom: 14px; }
+.cp-pts-nivel .anel { width: 68px; height: 68px; flex: 0 0 68px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #123a5a, #0c2740); border: 2px solid #f2b630; display: grid; place-items: center; }
+.cp-pts-nivel .anel .lv { font-size: 26px; font-weight: 800; line-height: 1; }
+.cp-pts-nivel .anel .lb { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
+.cp-pts-nivel .info { flex: 1; min-width: 0; }
+.cp-pts-nivel .l { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
+.cp-pts-nivel .l b { color: #f2b630; }
+.cp-pts-nivel .barra { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
+.cp-pts-nivel .barra i { display: block; height: 100%; background: #f2b630; }
+.cp-pts-nivel .tot { font-size: 11px; color: var(--text-faint); display: block; margin-top: 5px; }
+.cp-pts-iqt { border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); padding: 16px; text-align: center; }
+.cp-pts-iqt h2 { font-size: 13px; color: var(--text-dim); margin: 0 0 8px; font-weight: 650; }
+.cp-pts-iqt .num { font-size: 38px; font-weight: 800; line-height: 1; }
+.cp-pts-iqt .num small { font-size: 14px; color: var(--text-dim); }
+.cp-pts-iqt .cls { font-size: 13px; color: #f2b630; font-weight: 700; margin: 4px 0 10px; }
+.cp-pts-iqt .barra { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
+.cp-pts-iqt .barra i { display: block; height: 100%; background: linear-gradient(90deg, #e5736e, #f2b630, #3cc6a0); }
