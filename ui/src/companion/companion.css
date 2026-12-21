@@ -2266,3 +2266,71 @@ button {
 .cp-mapa-voz:hover {
   background: rgba(32, 42, 46, 0.95);
 }
+
+/* ---------- CNH Virtual (tela nativa) — dez/2026 ---------- */
+.cp-voltar {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: middle;
+}
+.cp-voltar:hover {
+  background: var(--fill-strong);
+  color: var(--text);
+}
+.cp-cnh-card {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  border-radius: 16px;
+  box-shadow: 0 12px 34px rgb(0 0 0 / 0.5);
+  margin-bottom: 16px;
+}
+.cp-cnh-fake {
+  max-width: 460px;
+  padding: 28px 22px;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #123a5a, #0c2740);
+  border: 1px solid var(--hairline);
+  margin-bottom: 16px;
+}
+.cp-cnh-fake .n {
+  font-size: 20px;
+  font-weight: 800;
+}
+.cp-cnh-fake .e {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+.cp-cnh-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px 20px;
+  max-width: 460px;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--fill);
+}
+.cp-cnh-info .k {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.cp-cnh-info b {
+  font-size: 14px;
+  font-weight: 650;
+}
