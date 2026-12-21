@@ -23,6 +23,7 @@ import { EucaturPerfil } from './pages/EucaturPerfil'
 import { EucaturLinhas } from './pages/EucaturLinhas'
 import { EucaturMapa } from './pages/EucaturMapa'
 import { EucaturCnh } from './pages/EucaturCnh'
+import { EucaturBank } from './pages/EucaturBank'
 import { Support } from './pages/Support'
 import { LanguageSheet } from './pages/LanguageSheet'
 import { UninstallSheet } from './pages/UninstallSheet'
@@ -378,6 +379,7 @@ function Room({
             {phase === 'room' && eucatur === 'linhas' && <EucaturLinhas />}
             {phase === 'room' && eucatur === 'mapa' && <EucaturMapa />}
             {phase === 'room' && eucatur === 'cnh' && <EucaturCnh abrir={openEucatur} />}
+            {phase === 'room' && eucatur === 'banco' && <EucaturBank abrir={openEucatur} />}
             {phase === 'room' &&
               eucatur &&
               eucatur !== 'servidores' &&
@@ -386,7 +388,8 @@ function Room({
               eucatur !== 'perfil' &&
               eucatur !== 'linhas' &&
               eucatur !== 'mapa' &&
-              eucatur !== 'cnh' && <EucaturPane id={eucatur} />}
+              eucatur !== 'cnh' &&
+              eucatur !== 'banco' && <EucaturPane id={eucatur} />}
             {roomShown && !(phase === 'room' && eucatur) && (
               <>
                 {section === 'screen' && <ScreenPage {...page} />}

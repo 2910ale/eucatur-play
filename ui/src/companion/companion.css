@@ -2334,3 +2334,125 @@ button {
   font-size: 14px;
   font-weight: 650;
 }
+
+/* ---------- EucaturBank (tela nativa) — dez/2026 ---------- */
+.cp-bank-saldo {
+  background: linear-gradient(135deg, #123a5a, #0c2740);
+  border: 1px solid var(--hairline);
+  border-radius: 18px;
+  padding: 18px 18px 14px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.cp-bank-saldo .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: #cfe0f0;
+}
+.cp-bank-saldo .olho {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+}
+.cp-bank-saldo .val {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  margin: 4px 0 2px;
+}
+.cp-bank-spark {
+  width: 100%;
+  height: 56px;
+  display: block;
+  margin: 6px 0 2px;
+}
+.cp-bank-spark .area { fill: rgba(242, 182, 48, 0.14); stroke: none; }
+.cp-bank-spark .ln { fill: none; stroke: #f2b630; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cp-bank-saldo .chave {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+  font-size: 12px;
+  color: #cfe0f0;
+  cursor: pointer;
+}
+.cp-bank-saldo .chave b { color: #f2b630; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+.cp-bank-mes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.cp-bank-mes > div {
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: var(--fill);
+}
+.cp-bank-mes span { display: block; font-size: 11px; color: var(--text-faint); margin-bottom: 3px; }
+.cp-bank-mes b { font-size: 16px; font-weight: 750; }
+.cp-bank-mes .e b { color: #3cc6a0; }
+.cp-bank-mes .s b { color: #e5736e; }
+
+.cp-bank-bloco { margin-bottom: 16px; }
+.cp-bank-bloco h2 {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--text-dim);
+  margin: 0 0 8px;
+}
+.cp-bank-cx { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cp-bank-cx li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--fill);
+}
+.cp-bank-cx .ic { font-size: 22px; }
+.cp-bank-cx .info { flex: 1; min-width: 0; }
+.cp-bank-cx .n { display: flex; justify-content: space-between; font-size: 13px; }
+.cp-bank-cx .n span { color: var(--text-dim); }
+.cp-bank-cx .barra { height: 5px; border-radius: 3px; background: var(--fill-strong); margin-top: 6px; overflow: hidden; }
+.cp-bank-cx .barra i { display: block; height: 100%; background: #f2b630; border-radius: 3px; }
+
+.cp-bank-ext { list-style: none; margin: 0; padding: 0; }
+.cp-bank-ext li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--hairline);
+}
+.cp-bank-ext li:last-child { border-bottom: 0; }
+.cp-bank-ext .pt {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  background: var(--fill-strong);
+}
+.cp-bank-ext .pt.credito { color: #3cc6a0; }
+.cp-bank-ext .pt.debito { color: #e5736e; }
+.cp-bank-ext .meio { flex: 1; min-width: 0; }
+.cp-bank-ext .meio b { display: block; font-size: 13px; font-weight: 600; }
+.cp-bank-ext .meio span { font-size: 11px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.cp-bank-ext .dir { text-align: right; }
+.cp-bank-ext .dir b { font-size: 13px; font-weight: 700; }
+.cp-bank-ext .dir b.credito { color: #3cc6a0; }
+.cp-bank-ext .dir b.debito { color: var(--text); }
+.cp-bank-ext .dir span { font-size: 10px; color: var(--text-faint); display: block; }

@@ -11,7 +11,7 @@ import { call, IN_APP } from '../bridge'
  * ponte") — "Entrar com Discord" once, in the browser, like signing a TV in; its token stays on this PC.
  */
 
-export type EucaturId = 'servidores' | 'mapa' | 'linhas' | 'perfil' | 'editar' | 'downloads' | 'cnh'
+export type EucaturId = 'servidores' | 'mapa' | 'linhas' | 'perfil' | 'editar' | 'downloads' | 'cnh' | 'banco'
 
 export const EUCATUR_SECTIONS: { id: EucaturId; label: string; path: string; publica: boolean }[] = [
   { id: 'servidores', label: 'Servidores', path: '/central-eucatur/servidores?central=1', publica: true },

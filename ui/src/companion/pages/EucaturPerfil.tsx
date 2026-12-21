@@ -28,7 +28,7 @@ const ATALHOS: Atalho[] = [
   { id: null, ic: '📦', nome: 'Minhas cargas', nativo: false },
   { id: null, ic: '⏱️', nome: 'Tacógrafo', nativo: false },
   { id: 'cnh', ic: '🪪', nome: 'CNH Virtual', nativo: true },
-  { id: null, ic: '🏦', nome: 'EucaturBank', nativo: false },
+  { id: 'banco', ic: '🏦', nome: 'EucaturBank', nativo: true },
   { id: null, ic: '🏆', nome: 'Carreira e conquistas', nativo: false },
 ]
 
