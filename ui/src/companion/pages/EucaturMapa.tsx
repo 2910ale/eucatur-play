@@ -4,11 +4,11 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import { apiComToken, SITE, tokenSalvo, useEucaturAuth } from '../eucaturAuth'
 
 /**
- * Eucatur Play (dez/2026): the Mapa ao vivo screen, native. It draws the game's map with MapLibre GL (the engine
- * the site's GPS uses), reading the map config and tiles from the app's token endpoints (`/api/play/mapa-info`,
- * `/mapa-tiles`, `/mapa-vetor`) with the token in a header, and shows the community's trucks live
- * (`/api/play/comboio`), placed by the same game→map projection the GPS uses. Route and alerts are the next
- * layers. No browser. Owner 2026-12-20.
+ * Eucatur Play (dez/2026): the Mapa ao vivo screen, native. MapLibre GL draws the game's map from the app's
+ * token endpoints (map-info, tiles, vetor — token in a header), styled like the site's GPS ("noite" theme), and
+ * it follows the driver's own truck (`/api/play/dados`) while showing the community's trucks live
+ * (`/api/play/comboio`), placed by the GPS's game→map projection. The driver can drag to stop following. Route
+ * and alerts are the next layers. No browser. Owner 2026-12-20.
  */
 
 type Bounds = { x1: number; y1: number; x2: number; y2: number }
@@ -22,35 +22,24 @@ type MapaInfo = {
   mapa?: { id: string; nome: string }
   mapas?: { id: string; nome: string }[]
 }
-type Caminhao = {
-  id: string
-  nome: string
-  x: number
-  z: number
-  h: number
-  kmh: number
-  parado: boolean
-  destino: string
-  veiculo: string
-}
+type Pos = { x: number; z: number; h: number; kmh: number; parado: boolean }
+type Caminhao = Pos & { id: string; nome: string; destino: string; veiculo: string }
+type Dados = { ok: boolean; dirigindo?: boolean } & Partial<Pos>
 
+const T = { bg: '#151c22', casing: '#06090b', road: '#62707d', main: '#a88d45' }
 const w = (a: number, b: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 6, a, 13, b]
 
-/** The game→map projection the GPS uses (gpsPage.js toLngLat): game (x,z) within bounds → a [lng,lat]. */
+/** The game→map projection the GPS uses (gpsPage.js toLngLat): game (x,z) within bounds → [lng,lat]. */
 function toLngLat(x: number, z: number, b: Bounds): [number, number] {
   const px = (x - b.x1) / (b.x2 - b.x1)
   const py = (z - b.y1) / (b.y2 - b.y1)
-  const lng = px * 360 - 180
-  const lat = (Math.atan(Math.sinh(Math.PI * (1 - 2 * py))) * 180) / Math.PI
-  return [lng, lat]
+  return [px * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * py))) * 180) / Math.PI]
 }
 
-/** A truck marker: an arrow that turns with the heading, plus a label. */
-function fazerElemento(c: Caminhao): HTMLDivElement {
+function elementoCaminhao(me: boolean): HTMLDivElement {
   const el = document.createElement('div')
-  el.className = 'cp-mapa-truck'
-  el.innerHTML = `<span class="seta">▲</span><span class="rot">${c.nome}</span>`
-  el.title = `${c.nome} · ${c.kmh} km/h${c.destino ? ' → ' + c.destino : ''}`
+  el.className = me ? 'cp-mapa-truck eu' : 'cp-mapa-truck'
+  el.innerHTML = '<span class="seta">▲</span>'
   return el
 }
 
@@ -60,6 +49,9 @@ export function EucaturMapa() {
   const mapRef = useRef<maplibregl.Map | null>(null)
   const boundsRef = useRef<Bounds | null>(null)
   const marcadores = useRef<Map<string, maplibregl.Marker>>(new Map())
+  const meuMarcador = useRef<maplibregl.Marker | null>(null)
+  const seguindo = useRef(true)
+  const jaCentrou = useRef(false)
   const [erro, setErro] = useState<string | null>(null)
   const [nome, setNome] = useState<string | null>(null)
   const [online, setOnline] = useState(0)
@@ -84,12 +76,15 @@ export function EucaturMapa() {
       const vetorUrl = `${SITE}/api/play/mapa-vetor${sufixo}/{z}/{x}/{y}.pbf`
 
       const sources: Record<string, unknown> = {}
-      const layers: unknown[] = [{ id: 'fundo', type: 'background', paint: { 'background-color': '#0e1416' } }]
+      const layers: unknown[] = [{ id: 'fundo', type: 'background', paint: { 'background-color': T.bg } }]
+      const corPrincipal = ['case', ['==', ['get', 'c'], 1], T.main, T.road]
       if (info.vetor) {
         sources.vetor = { type: 'vector', tiles: [vetorUrl], minzoom: 0, maxzoom: 14 }
         layers.push(
-          { id: 'estradas-borda', type: 'line', source: 'vetor', 'source-layer': 'estradas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#2a3138', 'line-width': w(2.4, 26) } },
-          { id: 'estradas', type: 'line', source: 'vetor', 'source-layer': 'estradas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#aeb6bd', 'line-width': w(1.4, 19) } },
+          { id: 'cruzamentos-borda', type: 'line', source: 'vetor', 'source-layer': 'cruzamentos', minzoom: 7, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': T.casing, 'line-width': w(1.8, 22) } },
+          { id: 'estradas-borda', type: 'line', source: 'vetor', 'source-layer': 'estradas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': T.casing, 'line-width': w(2.4, 26) } },
+          { id: 'cruzamentos', type: 'line', source: 'vetor', 'source-layer': 'cruzamentos', minzoom: 7, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': T.road, 'line-width': w(1, 16) } },
+          { id: 'estradas', type: 'line', source: 'vetor', 'source-layer': 'estradas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': corPrincipal, 'line-width': w(1.4, 19) } },
         )
       } else {
         sources.jogo = { type: 'raster', tiles: [tiles], tileSize: 256, minzoom: info.minZoom ?? 0, maxzoom: info.maxZoom ?? 7 }
@@ -113,45 +108,78 @@ export function EucaturMapa() {
       map.on('error', () => {
         if (vivo) setErro('Não consegui carregar as imagens do mapa.')
       })
+      // Se o motorista arrasta o mapa, paramos de seguir o caminhão dele.
+      map.on('dragstart', () => (seguindo.current = false))
+      map.on('zoomstart', (e: maplibregl.MapLibreEvent & { originalEvent?: unknown }) => {
+        if (e.originalEvent) seguindo.current = false
+      })
 
-      const atualizarComboio = async () => {
+      const tick = async () => {
         const b = boundsRef.current
         if (!b) return
-        const { data } = await apiComToken<{ ok: boolean; comboio: Caminhao[] }>('/api/play/comboio')
-        if (!vivo || !data.ok || !Array.isArray(data.comboio)) return
-        setOnline(data.comboio.length)
-        const vistos = new Set<string>()
-        let primeiro: [number, number] | null = null
-        for (const c of data.comboio) {
-          vistos.add(c.id)
-          const ll = toLngLat(c.x, c.z, b)
-          if (!primeiro) primeiro = ll
-          let m = marcadores.current.get(c.id)
-          if (!m) {
-            m = new maplibregl.Marker({ element: fazerElemento(c), rotationAlignment: 'map' })
-            m.setLngLat(ll).addTo(map)
-            marcadores.current.set(c.id, m)
-          } else {
-            m.setLngLat(ll)
-            const el = m.getElement()
-            el.title = `${c.nome} · ${c.kmh} km/h${c.destino ? ' → ' + c.destino : ''}`
+        const [meu, convoy] = await Promise.all([
+          apiComToken<Dados>('/api/play/dados'),
+          apiComToken<{ ok: boolean; comboio: Caminhao[] }>('/api/play/comboio'),
+        ])
+        if (!vivo) return
+
+        // O meu caminhão: segue a câmera nele (até eu arrastar).
+        const eu = meu.data
+        if (eu.ok && eu.dirigindo && eu.x != null && eu.z != null) {
+          const ll = toLngLat(eu.x, eu.z, b)
+          if (!meuMarcador.current) {
+            meuMarcador.current = new maplibregl.Marker({ element: elementoCaminhao(true), rotationAlignment: 'map' })
+            meuMarcador.current.setLngLat(ll).addTo(map)
+          } else meuMarcador.current.setLngLat(ll)
+          meuMarcador.current.setRotation((eu.h ?? 0) * 360)
+          if (seguindo.current) {
+            map.easeTo({ center: ll, zoom: jaCentrou.current ? Math.max(map.getZoom(), 9) : 11, duration: 700 })
+            jaCentrou.current = true
           }
-          m.setRotation(c.h * 360)
-          m.getElement().classList.toggle('parado', c.parado)
+        } else if (meuMarcador.current) {
+          meuMarcador.current.remove()
+          meuMarcador.current = null
         }
-        for (const [id, m] of marcadores.current) {
-          if (!vistos.has(id)) {
-            m.remove()
-            marcadores.current.delete(id)
+
+        // Os outros caminhões.
+        const data = convoy.data
+        if (data.ok && Array.isArray(data.comboio)) {
+          setOnline(data.comboio.length)
+          const vistos = new Set<string>()
+          const lls: [number, number][] = []
+          for (const c of data.comboio) {
+            vistos.add(c.id)
+            const ll = toLngLat(c.x, c.z, b)
+            lls.push(ll)
+            let m = marcadores.current.get(c.id)
+            if (!m) {
+              m = new maplibregl.Marker({ element: elementoCaminhao(false), rotationAlignment: 'map' })
+              m.setLngLat(ll).addTo(map)
+              marcadores.current.set(c.id, m)
+            } else m.setLngLat(ll)
+            m.setRotation(c.h * 360)
+            m.getElement().title = `${c.nome} · ${c.kmh} km/h${c.destino ? ' → ' + c.destino : ''}`
+            m.getElement().classList.toggle('parado', c.parado)
+          }
+          for (const [id, m] of marcadores.current) {
+            if (!vistos.has(id)) {
+              m.remove()
+              marcadores.current.delete(id)
+            }
+          }
+          // Não estou dirigindo e ainda não centrei: enquadra quem está na estrada.
+          if (!jaCentrou.current && !(eu.ok && eu.dirigindo) && lls.length && seguindo.current) {
+            const bb = new maplibregl.LngLatBounds(lls[0], lls[0])
+            for (const ll of lls) bb.extend(ll)
+            map.fitBounds(bb, { padding: 80, maxZoom: 10, duration: 700 })
+            jaCentrou.current = true
           }
         }
-        // Primeira carga: se ninguém centralizou ainda, mostra onde o pessoal está.
-        if (primeiro && !map.getCenter().lng && !map.getCenter().lat) map.jumpTo({ center: primeiro, zoom: 6 })
       }
 
       map.on('load', () => {
-        void atualizarComboio()
-        poll = window.setInterval(() => void atualizarComboio(), 3000)
+        void tick()
+        poll = window.setInterval(() => void tick(), 3000)
       })
     })()
     return () => {
@@ -159,8 +187,12 @@ export function EucaturMapa() {
       if (poll) window.clearInterval(poll)
       for (const m of marcadores.current.values()) m.remove()
       marcadores.current.clear()
+      meuMarcador.current?.remove()
+      meuMarcador.current = null
       mapRef.current?.remove()
       mapRef.current = null
+      jaCentrou.current = false
+      seguindo.current = true
     }
   }, [estado.kind])
 
@@ -190,7 +222,16 @@ export function EucaturMapa() {
         {online} {online === 1 ? 'caminhão' : 'caminhões'} ao vivo
       </div>
       {erro && <div className="cp-mapa-erro">{erro}</div>}
-      <div className="cp-mapa-base">Rota e alertas chegam nas próximas versões</div>
+      <button
+        type="button"
+        className="cp-mapa-recentrar"
+        onClick={() => {
+          seguindo.current = true
+          jaCentrou.current = false
+        }}
+      >
+        ◎ Seguir meu caminhão
+      </button>
     </section>
   )
 }
