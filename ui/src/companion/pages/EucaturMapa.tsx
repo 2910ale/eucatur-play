@@ -24,7 +24,9 @@ type MapaInfo = {
 }
 type Pos = { x: number; z: number; h: number; kmh: number; parado: boolean }
 type Caminhao = Pos & { id: string; nome: string; destino: string; veiculo: string }
-type Dados = { ok: boolean; dirigindo?: boolean } & Partial<Pos>
+type Nav = { status?: string; routeId?: number; along?: number; total?: number }
+type Dados = { ok: boolean; dirigindo?: boolean; navegacao?: Nav | null } & Partial<Pos>
+type Rota = { ok: boolean; id?: number; points?: number[] }
 
 const T = { bg: '#151c22', casing: '#06090b', road: '#62707d', main: '#a88d45' }
 const w = (a: number, b: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 6, a, 13, b]
@@ -34,6 +36,44 @@ function toLngLat(x: number, z: number, b: Bounds): [number, number] {
   const px = (x - b.x1) / (b.x2 - b.x1)
   const py = (z - b.y1) / (b.y2 - b.y1)
   return [px * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * py))) * 180) / Math.PI]
+}
+
+type Linha = { type: 'Feature'; geometry: { type: 'LineString'; coordinates: [number, number][] }; properties: Record<string, never> }
+const linha = (coords: [number, number][]): Linha => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: {} })
+
+/** Splits the route (flat game [x,z,…]) into done/remaining at `along` metres, converting to [lng,lat]. */
+function dividirRota(pts: number[], along: number, b: Bounds): { done: [number, number][]; rem: [number, number][] } {
+  const done: [number, number][] = []
+  const rem: [number, number][] = []
+  let acc = 0
+  let partiu = false
+  let px: number | null = null
+  let pz: number | null = null
+  for (let i = 0; i + 1 < pts.length; i += 2) {
+    const x = pts[i]
+    const z = pts[i + 1]
+    const ll = toLngLat(x, z, b)
+    if (partiu) {
+      rem.push(ll)
+    } else if (px === null || pz === null) {
+      done.push(ll)
+    } else {
+      const seg = Math.hypot(x - px, z - pz)
+      if (acc + seg >= along && seg > 0) {
+        const f = (along - acc) / seg
+        const corte = toLngLat(px + (x - px) * f, pz + (z - pz) * f, b)
+        done.push(corte)
+        rem.push(corte, ll)
+        partiu = true
+      } else {
+        acc += seg
+        done.push(ll)
+      }
+    }
+    px = x
+    pz = z
+  }
+  return { done, rem }
 }
 
 function elementoCaminhao(me: boolean): HTMLDivElement {
@@ -52,6 +92,8 @@ export function EucaturMapa() {
   const meuMarcador = useRef<maplibregl.Marker | null>(null)
   const seguindo = useRef(true)
   const jaCentrou = useRef(false)
+  const rotaId = useRef<number | null>(null)
+  const rotaPts = useRef<number[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [nome, setNome] = useState<string | null>(null)
   const [online, setOnline] = useState(0)
@@ -90,6 +132,14 @@ export function EucaturMapa() {
         sources.jogo = { type: 'raster', tiles: [tiles], tileSize: 256, minzoom: info.minZoom ?? 0, maxzoom: info.maxZoom ?? 7 }
         layers.push({ id: 'jogo', type: 'raster', source: 'jogo', paint: { 'raster-fade-duration': 0 } })
       }
+      // Rota (estilo GPS): o trecho já feito em cinza, o que falta em azul com borda.
+      sources.feito = { type: 'geojson', data: linha([]) }
+      sources.rota = { type: 'geojson', data: linha([]) }
+      layers.push(
+        { id: 'feito', type: 'line', source: 'feito', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8f98aa', 'line-width': w(3, 12), 'line-opacity': 0.7 } },
+        { id: 'rota-borda', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b4bb3', 'line-width': w(5, 22) } },
+        { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#3b8cff', 'line-width': w(3.4, 15) } },
+      )
 
       const map = new maplibregl.Map({
         container: box.current,
@@ -139,6 +189,28 @@ export function EucaturMapa() {
         } else if (meuMarcador.current) {
           meuMarcador.current.remove()
           meuMarcador.current = null
+        }
+
+        // A rota do GPS: busca a geometria quando o id muda; desenha feito/restante pelo progresso (along).
+        const nav = eu.navegacao
+        const fonteRota = map.getSource('rota') as maplibregl.GeoJSONSource | undefined
+        const fonteFeito = map.getSource('feito') as maplibregl.GeoJSONSource | undefined
+        if (eu.ok && eu.dirigindo && nav && nav.status === 'navegando' && nav.routeId != null) {
+          if (nav.routeId !== rotaId.current) {
+            rotaId.current = nav.routeId
+            const { data: rt } = await apiComToken<Rota>('/api/play/rota', { id: nav.routeId })
+            rotaPts.current = rt.ok && Array.isArray(rt.points) ? rt.points : null
+          }
+          if (rotaPts.current) {
+            const { done, rem } = dividirRota(rotaPts.current, nav.along ?? 0, b)
+            fonteRota?.setData(linha(rem))
+            fonteFeito?.setData(linha(done))
+          }
+        } else if (rotaId.current !== null) {
+          rotaId.current = null
+          rotaPts.current = null
+          fonteRota?.setData(linha([]))
+          fonteFeito?.setData(linha([]))
         }
 
         // Os outros caminhões.
