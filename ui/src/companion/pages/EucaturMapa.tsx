@@ -27,6 +27,17 @@ type Caminhao = Pos & { id: string; nome: string; destino: string; veiculo: stri
 type Nav = { status?: string; routeId?: number; along?: number; total?: number }
 type Dados = { ok: boolean; dirigindo?: boolean; navegacao?: Nav | null } & Partial<Pos>
 type Rota = { ok: boolean; id?: number; points?: number[] }
+type Alerta = { id: string | number; t: string; x: number; z: number }
+
+const ALERTAS: { tipo: string; ic: string; nome: string }[] = [
+  { tipo: 'radar', ic: '📷', nome: 'Radar' },
+  { tipo: 'lombada', ic: '🛑', nome: 'Lombada' },
+  { tipo: 'policia', ic: '🚓', nome: 'Polícia' },
+  { tipo: 'acidente', ic: '💥', nome: 'Acidente' },
+  { tipo: 'transito', ic: '🚧', nome: 'Trânsito parado' },
+  { tipo: 'perigo', ic: '⚠️', nome: 'Perigo na pista' },
+]
+const ALERTA_IC = Object.fromEntries(ALERTAS.map((a) => [a.tipo, a.ic]))
 
 const T = { bg: '#151c22', casing: '#06090b', road: '#62707d', main: '#a88d45' }
 const w = (a: number, b: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 6, a, 13, b]
@@ -94,9 +105,13 @@ export function EucaturMapa() {
   const jaCentrou = useRef(false)
   const rotaId = useRef<number | null>(null)
   const rotaPts = useRef<number[] | null>(null)
+  const alertaMarc = useRef<Map<string, maplibregl.Marker>>(new Map())
+  const tickN = useRef(0)
   const [erro, setErro] = useState<string | null>(null)
   const [nome, setNome] = useState<string | null>(null)
   const [online, setOnline] = useState(0)
+  const [menuAlerta, setMenuAlerta] = useState(false)
+  const [avisoAlerta, setAvisoAlerta] = useState<string | null>(null)
 
   useEffect(() => {
     if (estado.kind !== 'dentro' || !box.current) return
@@ -247,6 +262,30 @@ export function EucaturMapa() {
             jaCentrou.current = true
           }
         }
+
+        // Alertas da comunidade (a cada ~12s): radar, lombada, polícia, acidente, trânsito, perigo.
+        tickN.current += 1
+        if (tickN.current % 4 === 1) {
+          const { data: al } = await apiComToken<{ ok: boolean; alertas: Alerta[] }>('/api/play/alertas')
+          if (vivo && al.ok && Array.isArray(al.alertas)) {
+            const vistos = new Set<string>()
+            for (const a of al.alertas) {
+              const key = String(a.id)
+              vistos.add(key)
+              if (alertaMarc.current.has(key)) continue
+              const el = document.createElement('div')
+              el.className = 'cp-mapa-alerta'
+              el.textContent = ALERTA_IC[a.t] ?? '⚠️'
+              alertaMarc.current.set(key, new maplibregl.Marker({ element: el }).setLngLat(toLngLat(a.x, a.z, b)).addTo(map))
+            }
+            for (const [key, m] of alertaMarc.current) {
+              if (!vistos.has(key)) {
+                m.remove()
+                alertaMarc.current.delete(key)
+              }
+            }
+          }
+        }
       }
 
       map.on('load', () => {
@@ -259,6 +298,8 @@ export function EucaturMapa() {
       if (poll) window.clearInterval(poll)
       for (const m of marcadores.current.values()) m.remove()
       marcadores.current.clear()
+      for (const m of alertaMarc.current.values()) m.remove()
+      alertaMarc.current.clear()
       meuMarcador.current?.remove()
       meuMarcador.current = null
       mapRef.current?.remove()
@@ -267,6 +308,13 @@ export function EucaturMapa() {
       seguindo.current = true
     }
   }, [estado.kind])
+
+  const reportar = async (tipo: string) => {
+    setMenuAlerta(false)
+    const { data } = await apiComToken<{ ok: boolean; erro?: string }>('/api/play/alertas/reportar', { tipo })
+    setAvisoAlerta(data.ok ? 'Alerta marcado. Valeu!' : (data.erro ?? 'Não deu para marcar.'))
+    window.setTimeout(() => setAvisoAlerta(null), 3000)
+  }
 
   if (estado.kind !== 'dentro') {
     return (
@@ -304,6 +352,22 @@ export function EucaturMapa() {
       >
         ◎ Seguir meu caminhão
       </button>
+      <div className="cp-mapa-avisar">
+        {menuAlerta && (
+          <div className="cp-mapa-menu">
+            {ALERTAS.map((a) => (
+              <button key={a.tipo} type="button" onClick={() => void reportar(a.tipo)}>
+                <span>{a.ic}</span>
+                {a.nome}
+              </button>
+            ))}
+          </div>
+        )}
+        <button type="button" className="cp-mapa-fab" onClick={() => setMenuAlerta((v) => !v)} title="Avisar a comunidade">
+          ⚠️
+        </button>
+      </div>
+      {avisoAlerta && <div className="cp-mapa-toast">{avisoAlerta}</div>}
     </section>
   )
 }
