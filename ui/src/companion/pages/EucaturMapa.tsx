@@ -26,8 +26,43 @@ type Pos = { x: number; z: number; h: number; kmh: number; parado: boolean }
 type Caminhao = Pos & { id: string; nome: string; destino: string; veiculo: string }
 type Nav = { status?: string; routeId?: number; along?: number; total?: number }
 type Dados = { ok: boolean; dirigindo?: boolean; navegacao?: Nav | null } & Partial<Pos>
-type Rota = { ok: boolean; id?: number; points?: number[] }
+type Manobra = { at: number; type: string; modifier: string; nome?: string }
+type Rota = { ok: boolean; id?: number; points?: number[]; maneuvers?: Manobra[] }
 type Alerta = { id: string | number; t: string; x: number; z: number }
+
+/** The GPS's maneuver phrasing (gpsPage.js PHRASE). */
+const PHRASE: Record<string, string> = {
+  'turn|right': 'Vire à direita',
+  'turn|left': 'Vire à esquerda',
+  'turn|slight right': 'Vire levemente à direita',
+  'turn|slight left': 'Vire levemente à esquerda',
+  'turn|sharp right': 'Vire acentuadamente à direita',
+  'turn|sharp left': 'Vire acentuadamente à esquerda',
+  'turn|uturn': 'Faça o retorno',
+  'fork|right': 'Mantenha-se à direita',
+  'fork|left': 'Mantenha-se à esquerda',
+  'roundabout|straight': 'Na rotatória, siga em frente',
+  'roundabout|right': 'Na rotatória, saia à direita',
+  'roundabout|left': 'Na rotatória, saia à esquerda',
+  'roundabout|uturn': 'Na rotatória, faça o retorno',
+  'new name|straight': 'Siga em frente',
+  'continue|straight': 'Siga em frente',
+}
+function fraseManobra(m: Manobra): string {
+  if (m.type === 'arrive') return 'Você chegou ao destino'
+  if (m.type === 'ferry') return (m.modifier === 'train' ? 'Pegue o trem' : 'Pegue a balsa') + (m.nome ? ' para ' + m.nome : '')
+  return PHRASE[`${m.type}|${m.modifier}`] ?? 'Siga pela rota'
+}
+/** The GPS's distance phrasing (speakDist, scale 1). */
+function textoDist(m: number): string {
+  if (m >= 1000) {
+    const k = Math.round(m / 500) / 2
+    return 'Em ' + (k === 1 ? '1 quilômetro' : `${k.toLocaleString('pt-BR')} quilômetros`)
+  }
+  if (m < 20) return 'Agora'
+  if (m < 100) return 'Em ' + Math.round(m / 10) * 10 + ' metros'
+  return 'Em ' + Math.round(m / 50) * 50 + ' metros'
+}
 
 const ALERTAS: { tipo: string; ic: string; nome: string }[] = [
   { tipo: 'radar', ic: '📷', nome: 'Radar' },
@@ -106,12 +141,17 @@ export function EucaturMapa() {
   const rotaId = useRef<number | null>(null)
   const rotaPts = useRef<number[] | null>(null)
   const alertaMarc = useRef<Map<string, maplibregl.Marker>>(new Map())
+  const rotaMan = useRef<Manobra[] | null>(null)
+  const faladas = useRef<Map<string, number>>(new Map())
+  const vozRef = useRef(true)
   const tickN = useRef(0)
   const [erro, setErro] = useState<string | null>(null)
   const [nome, setNome] = useState<string | null>(null)
   const [online, setOnline] = useState(0)
   const [menuAlerta, setMenuAlerta] = useState(false)
   const [avisoAlerta, setAvisoAlerta] = useState<string | null>(null)
+  const [manobra, setManobra] = useState<{ frase: string; dist: string } | null>(null)
+  const [vozOn, setVozOn] = useState(true)
 
   useEffect(() => {
     if (estado.kind !== 'dentro' || !box.current) return
@@ -179,6 +219,19 @@ export function EucaturMapa() {
         if (e.originalEvent) seguindo.current = false
       })
 
+      const falar = (txt: string) => {
+        if (!vozRef.current || !window.speechSynthesis) return
+        try {
+          window.speechSynthesis.cancel()
+          const u = new SpeechSynthesisUtterance(txt)
+          u.lang = 'pt-BR'
+          u.rate = 1.02
+          window.speechSynthesis.speak(u)
+        } catch {
+          // sem voz
+        }
+      }
+
       const tick = async () => {
         const b = boundsRef.current
         if (!b) return
@@ -213,17 +266,38 @@ export function EucaturMapa() {
         if (eu.ok && eu.dirigindo && nav && nav.status === 'navegando' && nav.routeId != null) {
           if (nav.routeId !== rotaId.current) {
             rotaId.current = nav.routeId
+            faladas.current.clear()
             const { data: rt } = await apiComToken<Rota>('/api/play/rota', { id: nav.routeId })
             rotaPts.current = rt.ok && Array.isArray(rt.points) ? rt.points : null
+            rotaMan.current = rt.ok && Array.isArray(rt.maneuvers) ? rt.maneuvers : null
           }
+          const along = nav.along ?? 0
           if (rotaPts.current) {
-            const { done, rem } = dividirRota(rotaPts.current, nav.along ?? 0, b)
+            const { done, rem } = dividirRota(rotaPts.current, along, b)
             fonteRota?.setData(linha(rem))
             fonteFeito?.setData(linha(done))
           }
+          // Próxima manobra: banner + voz (fala uma vez longe e uma vez perto).
+          const prox = rotaMan.current?.find((m) => m.at > along + 1) ?? null
+          if (prox) {
+            const dist = prox.at - along
+            const frase = fraseManobra(prox)
+            setManobra({ frase, dist: textoDist(dist) })
+            const chave = `${rotaId.current}:${rotaMan.current?.indexOf(prox)}`
+            const etapa = faladas.current.get(chave) ?? 0
+            if (dist < 40 && etapa < 2) {
+              falar(frase)
+              faladas.current.set(chave, 2)
+            } else if (dist < 350 && etapa < 1) {
+              falar(`${textoDist(dist)}, ${frase}`)
+              faladas.current.set(chave, 1)
+            }
+          } else setManobra(null)
         } else if (rotaId.current !== null) {
           rotaId.current = null
           rotaPts.current = null
+          rotaMan.current = null
+          setManobra(null)
           fonteRota?.setData(linha([]))
           fonteFeito?.setData(linha([]))
         }
@@ -302,6 +376,7 @@ export function EucaturMapa() {
       alertaMarc.current.clear()
       meuMarcador.current?.remove()
       meuMarcador.current = null
+      window.speechSynthesis?.cancel()
       mapRef.current?.remove()
       mapRef.current = null
       jaCentrou.current = false
@@ -341,6 +416,25 @@ export function EucaturMapa() {
         {nome ? `🗺️ ${nome} · ` : ''}
         {online} {online === 1 ? 'caminhão' : 'caminhões'} ao vivo
       </div>
+      <button
+        type="button"
+        className="cp-mapa-voz"
+        onClick={() => {
+          const n = !vozOn
+          setVozOn(n)
+          vozRef.current = n
+          if (!n) window.speechSynthesis?.cancel()
+        }}
+        title="Voz do GPS"
+      >
+        {vozOn ? '🔊' : '🔇'}
+      </button>
+      {manobra && (
+        <div className="cp-mapa-manobra">
+          <span className="d">{manobra.dist}</span>
+          <span className="f">{manobra.frase}</span>
+        </div>
+      )}
       {erro && <div className="cp-mapa-erro">{erro}</div>}
       <button
         type="button"
