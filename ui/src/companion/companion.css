@@ -2372,7 +2372,7 @@ button {
   margin: 6px 0 2px;
 }
 .cp-bank-spark .area { fill: rgba(242, 182, 48, 0.14); stroke: none; }
-.cp-bank-spark .ln { fill: none; stroke: #f2b630; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.cp-bank-spark .ln { fill: none; stroke: var(--gold); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .cp-bank-saldo .chave {
   display: flex;
   justify-content: space-between;
@@ -2384,7 +2384,7 @@ button {
   color: #cfe0f0;
   cursor: pointer;
 }
-.cp-bank-saldo .chave b { color: #f2b630; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.cp-bank-saldo .chave b { color: var(--gold); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 
 .cp-bank-mes {
   display: grid;
@@ -2425,7 +2425,7 @@ button {
 .cp-bank-cx .n { display: flex; justify-content: space-between; font-size: 13px; }
 .cp-bank-cx .n span { color: var(--text-dim); }
 .cp-bank-cx .barra { height: 5px; border-radius: 3px; background: var(--fill-strong); margin-top: 6px; overflow: hidden; }
-.cp-bank-cx .barra i { display: block; height: 100%; background: #f2b630; border-radius: 3px; }
+.cp-bank-cx .barra i { display: block; height: 100%; background: var(--gold); border-radius: 3px; }
 
 .cp-bank-ext { list-style: none; margin: 0; padding: 0; }
 .cp-bank-ext li {
@@ -2526,7 +2526,7 @@ button {
   padding: 11px;
   border: 0;
   border-radius: 12px;
-  background: #f2b630;
+  background: var(--gold);
   color: #1a1206;
   font: inherit;
   font-size: 14px;
@@ -2572,13 +2572,13 @@ button {
   font-weight: 600;
   cursor: pointer;
 }
-.cp-bank-tabs button.on { background: #f2b630; color: #1a1206; border-color: #f2b630; }
+.cp-bank-tabs button.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
 .cp-srv-note.cp-srv-ok { color: #3cc6a0; }
 
 /* ---------- Documentos (NF/MV) ---------- */
 .cp-doc-card { border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); padding: 14px 16px; margin-bottom: 14px; }
 .cp-doc-card .cab { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
-.cp-doc-card .tag { font-size: 12px; font-weight: 700; color: #f2b630; }
+.cp-doc-card .tag { font-size: 12px; font-weight: 700; color: var(--gold); }
 .cp-doc-card .situ { font-size: 11px; color: var(--text-dim); text-align: right; }
 .cp-doc-card .rota { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
 .cp-doc-card .rota i { color: var(--text-faint); font-style: normal; }
@@ -2588,7 +2588,7 @@ button {
 .cp-doc-card .et i { width: 18px; height: 18px; flex: 0 0 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-style: normal; background: var(--fill-strong); color: var(--text-dim); }
 .cp-doc-card .et.ok { color: var(--text); }
 .cp-doc-card .et.ok i { background: #2b8a5f; color: #fff; }
-.cp-doc-card .et.ag i { background: #f2b630; color: #1a1206; }
+.cp-doc-card .et.ag i { background: var(--gold); color: #1a1206; }
 .cp-doc-card .et.ag { color: var(--text); }
 .cp-doc-card .rodape { display: flex; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--text-faint); border-top: 1px solid var(--hairline); padding-top: 8px; margin-top: 6px; }
 .cp-doc-card .verif { color: #3cc6a0; }
@@ -2607,7 +2607,7 @@ button {
 .cp-tac-status { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--fill); border: 1px solid var(--hairline); margin-bottom: 14px; }
 .cp-tac-status .bolinha { width: 10px; height: 10px; border-radius: 50%; background: var(--text-faint); }
 .cp-tac-status.dir .bolinha { background: #3cc6a0; }
-.cp-tac-status.pau .bolinha { background: #f2b630; }
+.cp-tac-status.pau .bolinha { background: var(--gold); }
 .cp-tac-status.des .bolinha { background: #5aa9e6; }
 .cp-tac-status b { font-size: 16px; }
 .cp-tac-status .off { margin-left: auto; font-size: 11px; color: var(--text-faint); }
@@ -2616,7 +2616,7 @@ button {
 .cp-tac-barra .trk { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
 .cp-tac-barra .trk i { display: block; height: 100%; background: #5aa9e6; }
 .cp-tac-barra .trk.ok i { background: #3cc6a0; }
-.cp-tac-barra .trk.amar i { background: #f2b630; }
+.cp-tac-barra .trk.amar i { background: var(--gold); }
 .cp-tac-barra .trk.verm i { background: #e5736e; }
 .cp-tac-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
 .cp-tac-grid > div { border: 1px solid var(--hairline); border-radius: 12px; padding: 10px; background: var(--fill); }
@@ -2664,19 +2664,70 @@ button {
 
 /* ---------- Pontuação ---------- */
 .cp-pts-nivel { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); margin-bottom: 14px; }
-.cp-pts-nivel .anel { width: 68px; height: 68px; flex: 0 0 68px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #123a5a, #0c2740); border: 2px solid #f2b630; display: grid; place-items: center; }
+.cp-pts-nivel .anel { width: 68px; height: 68px; flex: 0 0 68px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #123a5a, #0c2740); border: 2px solid var(--gold); display: grid; place-items: center; }
 .cp-pts-nivel .anel .lv { font-size: 26px; font-weight: 800; line-height: 1; }
 .cp-pts-nivel .anel .lb { font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-dim); }
 .cp-pts-nivel .info { flex: 1; min-width: 0; }
 .cp-pts-nivel .l { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-dim); margin-bottom: 5px; }
-.cp-pts-nivel .l b { color: #f2b630; }
+.cp-pts-nivel .l b { color: var(--gold); }
 .cp-pts-nivel .barra { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
-.cp-pts-nivel .barra i { display: block; height: 100%; background: #f2b630; }
+.cp-pts-nivel .barra i { display: block; height: 100%; background: var(--gold); }
 .cp-pts-nivel .tot { font-size: 11px; color: var(--text-faint); display: block; margin-top: 5px; }
 .cp-pts-iqt { border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); padding: 16px; text-align: center; }
 .cp-pts-iqt h2 { font-size: 13px; color: var(--text-dim); margin: 0 0 8px; font-weight: 650; }
 .cp-pts-iqt .num { font-size: 38px; font-weight: 800; line-height: 1; }
 .cp-pts-iqt .num small { font-size: 14px; color: var(--text-dim); }
-.cp-pts-iqt .cls { font-size: 13px; color: #f2b630; font-weight: 700; margin: 4px 0 10px; }
+.cp-pts-iqt .cls { font-size: 13px; color: var(--gold); font-weight: 700; margin: 4px 0 10px; }
 .cp-pts-iqt .barra { height: 8px; border-radius: 5px; background: var(--fill-strong); overflow: hidden; }
-.cp-pts-iqt .barra i { display: block; height: 100%; background: linear-gradient(90deg, #e5736e, #f2b630, #3cc6a0); }
+.cp-pts-iqt .barra i { display: block; height: 100%; background: linear-gradient(90deg, #e5736e, var(--gold), #3cc6a0); }
+
+/* ================================================================
+   REDESIGN DOURADO PREMIUM — shell/sidebar (dez/2026)
+   Bloco de override no fim do arquivo: a cascata deixa estas regras
+   valerem sobre as de cima sem apagar o que já existe.
+   ================================================================ */
+
+/* Fundo da janela: ver room.css (brilho dourado no background da room). */
+
+/* Marca: logo com anel dourado + nome. */
+.cp-brand img {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px var(--gold), 0 6px 16px rgb(232 179 57 / 0.25);
+}
+.cp-brand > span > b {
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+/* Pontinho de status: dourado pulsando quando esperando, verde quando pronto. */
+.cp-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
+}
+.cp-state[data-state='ready'] i,
+.cp-state[data-state='incab'] i {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+/* Realce deslizante: vira uma pílula dourada com brilho. */
+.cp-lit {
+  background: linear-gradient(135deg, var(--gold-2), var(--gold));
+  box-shadow: 0 8px 22px var(--gold-glow), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+
+/* Linha ativa: texto escuro sobre a pílula dourada. */
+.cp-row[data-here],
+.cp-row[data-here] b,
+.cp-row[data-here] span {
+  color: var(--ink);
+  font-weight: 650;
+}
+.cp-row:hover:not([data-here]) {
+  color: var(--text);
+}

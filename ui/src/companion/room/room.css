@@ -66,6 +66,17 @@
   --fill: rgb(255 255 255 / 0.07);
   --fill-strong: rgb(255 255 255 / 0.12);
   --hairline: rgb(255 255 255 / 0.09);
+  /* Dourado premium (redesign dez/2026): a cor da marca e dos destaques, uma só em todo o app. */
+  --gold: #e8b339;
+  --gold-2: #f6cf63;
+  --gold-deep: #b9872a;
+  --gold-soft: rgb(232 179 57 / 0.14);
+  --gold-glow: rgb(232 179 57 / 0.30);
+  --ink: #09090b;
+  --ink-2: #0e0e12;
+  --panel: rgb(255 255 255 / 0.035);
+  --panel-2: rgb(255 255 255 / 0.06);
+  --num: 'Barlow Condensed', 'Instrument Sans Variable', 'Inter Variable', sans-serif;
   --blue: #0a84ff;
   --green: #30d158;
   --orange: #ff9f0a;
@@ -74,7 +85,10 @@
   position: relative;
   height: 100svh;
   overflow: hidden;
-  background: var(--room);
+  background:
+    radial-gradient(1100px 460px at 80% -10%, rgb(232 179 57 / 0.14), transparent 62%),
+    radial-gradient(760px 480px at 6% 112%, rgb(232 179 57 / 0.05), transparent 60%),
+    var(--room);
   color: var(--text);
   color-scheme: dark;
   font-family: 'Instrument Sans Variable', 'Inter Variable', sans-serif;
