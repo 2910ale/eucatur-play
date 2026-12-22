@@ -12,6 +12,7 @@ import { call, IN_APP } from '../bridge'
  */
 
 export type EucaturId =
+  | 'inicio'
   | 'servidores'
   | 'mapa'
   | 'linhas'
@@ -27,6 +28,7 @@ export type EucaturId =
   | 'pontos'
 
 export const EUCATUR_SECTIONS: { id: EucaturId; label: string; path: string; publica: boolean }[] = [
+  { id: 'inicio', label: 'Início', path: '', publica: true },
   { id: 'servidores', label: 'Servidores', path: '/central-eucatur/servidores?central=1', publica: true },
   { id: 'mapa', label: 'Mapa ao vivo', path: '/minha-telemetria/gps', publica: false },
   // dez/2026: gerador de linhas de ônibus (a Ponte 0.73+ coloca a linha no save)

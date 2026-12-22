@@ -2,6 +2,7 @@
 
 const P: Record<string, string> = {
   // seções Eucatur
+  inicio: 'M3 11l9-7 9 7v9H3zM9 20v-6h6v6',
   servidores: 'M3 6h18v5H3zM3 13h18v5H3zM7 8.5h.01M7 15.5h.01',
   mapa: 'M9 4L4 6v14l5-2 6 2 5-2V4l-5 2-6-2zM9 4v14M15 6v14',
   linhas: 'M5 5h14v4H5zM5 15h14v4H5zM12 9v6',

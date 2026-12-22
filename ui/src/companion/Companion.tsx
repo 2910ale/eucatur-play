@@ -18,6 +18,7 @@ import { Setup } from './pages/Setup'
 import { EUCATUR_SECTIONS, type EucaturId, EucaturPane } from './pages/EucaturPane'
 import { NavIcon } from './pages/navIcons'
 import { EucaturServers } from './pages/EucaturServers'
+import { EucaturInicio } from './pages/EucaturInicio'
 import { EucaturDownloads } from './pages/EucaturDownloads'
 import { EucaturPerfilEdit } from './pages/EucaturPerfilEdit'
 import { EucaturPerfil } from './pages/EucaturPerfil'
@@ -164,7 +165,7 @@ function Room({
   const cw = companionWords(code)
   const [section, setSection] = useState<SectionId>('screen')
   // Eucatur Play: one of the central's pages (the site's), open in place of the section's page and the screen.
-  const [eucatur, setEucatur] = useState<EucaturId | null>(null)
+  const [eucatur, setEucatur] = useState<EucaturId | null>('inicio')
   const [leaving, setLeaving] = useState(false)
   const [phase, setPhase] = useState<Phase>(tutorial ?? 'room')
   // The screen comes out of the dive the onboarding ended in, to where the phase has it.
@@ -378,6 +379,7 @@ function Room({
                 mapProgress={mapProgress}
               />
             )}
+            {phase === 'room' && eucatur === 'inicio' && <EucaturInicio abrir={openEucatur} onScreen={() => open('screen')} />}
             {phase === 'room' && eucatur === 'servidores' && <EucaturServers />}
             {phase === 'room' && eucatur === 'downloads' && <EucaturDownloads />}
             {phase === 'room' && eucatur === 'editar' && <EucaturPerfilEdit />}
@@ -405,7 +407,8 @@ function Room({
               eucatur !== 'tacografo' &&
               eucatur !== 'carreira' &&
               eucatur !== 'conquistas' &&
-              eucatur !== 'pontos' && <EucaturPane id={eucatur} />}
+              eucatur !== 'pontos' &&
+              eucatur !== 'inicio' && <EucaturPane id={eucatur} />}
             {roomShown && !(phase === 'room' && eucatur) && (
               <>
                 {section === 'screen' && <ScreenPage {...page} />}
