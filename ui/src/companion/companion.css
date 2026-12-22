@@ -2752,3 +2752,22 @@ button {
 .cp-tac-grid b, .cp-pts-iqt .num, .cp-pts-nivel .anel .lv, .srv .ppl, .tile .v {
   font-variant-numeric: tabular-nums;
 }
+
+/* Status clicável: quando "Esperando o jogo", vira botão que abre o ETS2. */
+.cp-state-act {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  padding: 2px 0;
+}
+.cp-state-act em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--gold);
+  margin-left: 2px;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.cp-state-act:hover em { opacity: 1; }
+.cp-state-act:hover { color: var(--text); }

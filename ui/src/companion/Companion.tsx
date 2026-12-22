@@ -524,10 +524,24 @@ function SectionList({
         <img src="/westplay.png" alt="" />
         <span>
           <b>Eucatur Play</b>
-          <span className="cp-state" data-state={state}>
-            <i />
-            {cw.state[state]}
-          </span>
+          {state === 'noGame' ? (
+            <button
+              type="button"
+              className="cp-state cp-state-act"
+              data-state={state}
+              onClick={() => void call('eucatur_abrir_jogo').catch(() => {})}
+              title="Abrir o ETS2"
+            >
+              <i />
+              {cw.state[state]}
+              <em>abrir ›</em>
+            </button>
+          ) : (
+            <span className="cp-state" data-state={state}>
+              <i />
+              {cw.state[state]}
+            </span>
+          )}
         </span>
       </header>
       {lit && <i className="cp-lit" style={{ top: lit.top, height: lit.height }} />}
