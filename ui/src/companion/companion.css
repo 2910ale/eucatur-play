@@ -2822,3 +2822,26 @@ button {
   width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center;
   background: var(--gold-soft); font-size: 20px;
 }
+
+/* Badge na linha do menu (ex.: servidores online). */
+.cp-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--gold-soft);
+  color: var(--gold-2);
+  border: 1px solid rgb(232 179 57 / 0.3);
+}
+.cp-row[data-here] .cp-badge {
+  background: rgb(9 9 11 / 0.18);
+  color: var(--ink);
+  border-color: rgb(9 9 11 / 0.2);
+}

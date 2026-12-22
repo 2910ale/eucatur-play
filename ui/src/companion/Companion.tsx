@@ -168,6 +168,27 @@ function Room({
   const [eucatur, setEucatur] = useState<EucaturId | null>('inicio')
   const [leaving, setLeaving] = useState(false)
   const [phase, setPhase] = useState<Phase>(tutorial ?? 'room')
+  // Badge da sidebar: nº de servidores online (dado real do painel), atualizado de tempos em tempos.
+  const [srvOnline, setSrvOnline] = useState<number | null>(null)
+  useEffect(() => {
+    if (phase !== 'room') return
+    let vivo = true
+    const puxar = async () => {
+      try {
+        const r = await fetch('https://telemetria.comunidadeucatur.top/api/play/painel', { cache: 'no-store' })
+        const d = (await r.json()) as { ok?: boolean; servidores?: { online: boolean }[] }
+        if (vivo && d.ok && d.servidores) setSrvOnline(d.servidores.filter((s) => s.online).length)
+      } catch {
+        /* sem rede agora */
+      }
+    }
+    void puxar()
+    const t = window.setInterval(() => void puxar(), 60000)
+    return () => {
+      vivo = false
+      window.clearInterval(t)
+    }
+  }, [phase])
   // The screen comes out of the dive the onboarding ended in, to where the phase has it.
   const [arrivedPose, setArrivedPose] = useState(false)
   const pose: Pose = arrivedPose ? POSE[phase] : 'dive'
@@ -377,6 +398,7 @@ function Room({
                 setup={setup}
                 update={update}
                 mapProgress={mapProgress}
+                badges={{ servidores: srvOnline }}
               />
             )}
             {phase === 'room' && eucatur === 'inicio' && <EucaturInicio abrir={openEucatur} onScreen={() => open('screen')} />}
@@ -465,9 +487,13 @@ function SectionList({
   setup,
   update,
   mapProgress,
+  badges,
 }: {
   section: SectionId
   open(section: SectionId): void
+  /** Eucatur Play: contadores nas linhas do menu (ex.: servidores online). */
+  badges?: Partial<Record<EucaturId, number | null>>
+  // (os demais campos seguem abaixo)
   /** Eucatur Play: the central's page open (`null`: none), and opening one (`null`: not offered, as in the tour). */
   eucatur: EucaturId | null
   openEucatur: ((id: EucaturId) => void) | null
@@ -562,6 +588,7 @@ function SectionList({
             >
               <NavIcon k={id} />
               <b>{label}</b>
+              {badges?.[id] != null && <span className="cp-badge">{badges[id]}</span>}
             </button>
           ))}
         </div>
