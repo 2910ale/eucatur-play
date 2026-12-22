@@ -4,8 +4,8 @@
 
 .shell .am-app,
 .shell .am-now {
-  --am-key: rgb(255 79 103);
-  --am-key-fill: rgb(255 79 103 / 0.16);
+  --am-key: rgb(246 207 99);
+  --am-key-fill: rgb(246 207 99 / 0.18);
   --am-label: var(--apple-label);
   --am-dim: var(--apple-label-secondary);
   --am-faint: var(--apple-label-tertiary);
@@ -38,8 +38,8 @@
 
 .shell.appearance-light .am-app,
 .shell.appearance-light .am-now {
-  --am-key: rgb(250 35 59);
-  --am-key-fill: rgb(250 35 59 / 0.1);
+  --am-key: rgb(232 179 57);
+  --am-key-fill: rgb(232 179 57 / 0.14);
 }
 
 .shell .am-app {

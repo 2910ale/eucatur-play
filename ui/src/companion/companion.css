@@ -2731,3 +2731,24 @@ button {
 .cp-row:hover:not([data-here]) {
   color: var(--text);
 }
+
+/* Ícones no menu + layout da linha (ícone + rótulo à esquerda, valor à direita). */
+.cp-row { justify-content: flex-start; gap: 11px; }
+.cp-ic {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  opacity: 0.8;
+  transition: opacity 200ms ease;
+}
+.cp-row > b { flex: 1 1 auto; min-width: 0; }
+.cp-row > span { flex: 0 0 auto; margin-left: auto; color: var(--text-faint); font-size: 12px; }
+.cp-row:hover:not([data-here]) .cp-ic { opacity: 1; }
+.cp-row[data-here] .cp-ic { opacity: 1; }
+.cp-row[data-here] > span { color: rgb(9 9 11 / 0.55); }
+
+/* Números em fonte condensada/tabular onde aparecem métricas grandes (placa de estrada). */
+.cp-srv-tag, .cp-bank-saldo .val, .cp-bank-ext .dir b, .cp-conq-grid b,
+.cp-tac-grid b, .cp-pts-iqt .num, .cp-pts-nivel .anel .lv, .srv .ppl, .tile .v {
+  font-variant-numeric: tabular-nums;
+}

@@ -16,6 +16,7 @@ import { screenState } from './pages/page'
 import { ScreenPage } from './pages/ScreenPage'
 import { Setup } from './pages/Setup'
 import { EUCATUR_SECTIONS, type EucaturId, EucaturPane } from './pages/EucaturPane'
+import { NavIcon } from './pages/navIcons'
 import { EucaturServers } from './pages/EucaturServers'
 import { EucaturDownloads } from './pages/EucaturDownloads'
 import { EucaturPerfilEdit } from './pages/EucaturPerfilEdit'
@@ -542,6 +543,7 @@ function SectionList({
               data-here={id === eucatur || undefined}
               onClick={() => openEucatur(id)}
             >
+              <NavIcon k={id} />
               <b>{label}</b>
             </button>
           ))}
@@ -559,6 +561,7 @@ function SectionList({
               data-here={(!eucatur && id === section) || undefined}
               onClick={() => open(id)}
             >
+              <NavIcon k={id} />
               <b>{cw.sections[id]}</b>
               <span>{value[id]}</span>
             </button>
