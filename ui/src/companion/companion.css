@@ -2773,7 +2773,17 @@ button {
 .cp-state-act:hover { color: var(--text); }
 
 /* ---------- Tela Início (home) — redesign dourado ---------- */
-.cp-home { padding: 4px 2px 20px; overflow: auto; height: 100%; }
+.cp-home {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  bottom: 14px;
+  left: 230px;
+  z-index: 3;
+  overflow-y: auto;
+  padding: 22px 22px 28px;
+  animation: ob-in 500ms var(--ease) backwards;
+}
 .cp-home-hero {
   position: relative;
   overflow: hidden;
