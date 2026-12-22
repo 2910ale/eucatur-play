@@ -2574,6 +2574,9 @@ button {
 }
 .cp-bank-tabs button.on { background: var(--gold); color: #1a1206; border-color: var(--gold); }
 .cp-srv-note.cp-srv-ok { color: #3cc6a0; }
+/* Criar linha: perfil do save e aviso do F5 (site p111 / Ponte 0.81) */
+.cp-linhas-perfil { margin-bottom: 10px; padding: 12px 16px; }
+.cp-linhas-aviso { margin-bottom: 14px; padding: 12px 16px; color: #ffe2a8; background: rgba(242, 179, 58, 0.1); border: 1px solid rgba(242, 179, 58, 0.35); }
 
 /* ---------- Documentos (NF/MV) ---------- */
 .cp-doc-card { border: 1px solid var(--hairline); border-radius: 16px; background: var(--fill); padding: 14px 16px; margin-bottom: 14px; }

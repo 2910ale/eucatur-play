@@ -16,7 +16,15 @@ const DIFS: [string, string][] = [
 const MAX_PARADAS = 12
 
 type Cidade = { c: string; nome: string; linhas: number }
-type Rodoviarias = { jogo: string; perfil: string; saveEm: number | null; cidades: Cidade[] } | null
+type Rodoviarias = {
+  jogo: string
+  perfil: string
+  saveEm: number | null
+  cidades: Cidade[]
+  // site p111 / Ponte 0.81: o perfil que está sendo jogado e o aviso quando o F5 é de outro perfil ou ficou para trás
+  perfilAtivo?: string | null
+  aviso?: { tipo: string; texto: string } | null
+} | null
 type Salva = {
   id: string
   nome: string
@@ -184,6 +192,11 @@ export function EucaturLinhas() {
         </div>
       ) : (
         <>
+          <div className="cp-srv-note cp-srv-ok cp-linhas-perfil">
+            Rodoviárias do seu save{dados.rodoviarias.perfil ? <> (perfil <b>{dados.rodoviarias.perfil}</b>)</> : null}:{' '}
+            <b>{cidades.length} cidades</b>
+          </div>
+          {dados.rodoviarias.aviso && <div className="cp-srv-note cp-linhas-aviso">⚠️ {dados.rodoviarias.aviso.texto}</div>}
           <div className="cp-linhas-card">
             <label className="campo">
               <span>Origem</span>

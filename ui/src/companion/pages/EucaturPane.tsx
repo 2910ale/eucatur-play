@@ -16,6 +16,7 @@ export type EucaturId =
   | 'servidores'
   | 'mapa'
   | 'linhas'
+  | 'mixer'
   | 'perfil'
   | 'editar'
   | 'downloads'
@@ -33,6 +34,8 @@ export const EUCATUR_SECTIONS: { id: EucaturId; label: string; path: string; pub
   { id: 'mapa', label: 'Mapa ao vivo', path: '/minha-telemetria/gps', publica: false },
   // dez/2026: gerador de linhas de ônibus (a Ponte 0.73+ coloca a linha no save)
   { id: 'linhas', label: 'Criar linha', path: '/linhas-onibus?central=1', publica: false },
+  // dez/2026: o mixer de volume do Windows (Ponte 0.74+) — a mesma página do app "Volume do PC" do celular
+  { id: 'mixer', label: 'Volume do PC', path: '/mixer-pc?central=1', publica: false },
   { id: 'perfil', label: 'Meu perfil', path: '/central-eucatur/perfil?central=1', publica: false },
   // dez/2026: editor de save do ETS2/ATS (Bus Tools) nativo, sem internet — não é página do site.
   { id: 'editar', label: 'Editar perfil', path: '', publica: true },

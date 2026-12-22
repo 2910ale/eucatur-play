@@ -6,6 +6,7 @@ const P: Record<string, string> = {
   servidores: 'M3 6h18v5H3zM3 13h18v5H3zM7 8.5h.01M7 15.5h.01',
   mapa: 'M9 4L4 6v14l5-2 6 2 5-2V4l-5 2-6-2zM9 4v14M15 6v14',
   linhas: 'M5 5h14v4H5zM5 15h14v4H5zM12 9v6',
+  mixer: 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12',
   perfil: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0',
   editar: 'M4 20h4L18 10l-4-4L4 16zM14 6l4 4',
   downloads: 'M12 3v11M8 10l4 4 4-4M5 20h14',
