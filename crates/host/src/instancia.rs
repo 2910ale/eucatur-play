@@ -30,7 +30,10 @@ fn event(name: windows::core::PCWSTR) -> Option<HANDLE> {
 }
 
 /// The running Eucatur Play: listens for a second one asking it to show, on its own thread, and calls `show`.
-pub fn listen(show: impl Fn() + Send + 'static) {
+/// Answers only when `show` did show a window (dez/2026): an Eucatur Play that's ending (its window gone, stuck
+/// on the way out) used to answer anyway — the second one believed it, quit, and nothing opened until the PC
+/// restarted. Without an answer the second one ends it and starts in its place.
+pub fn listen(show: impl Fn() -> bool + Send + 'static) {
     let (Some(asked), Some(answer)) = (event(SHOW), event(SHOWN)) else {
         crate::log!("[instancia] the events for a second Eucatur Play couldn't be made");
         return;
@@ -44,7 +47,10 @@ pub fn listen(show: impl Fn() + Send + 'static) {
                 return;
             }
             crate::log!("[instancia] Eucatur Play was opened again: showing the window");
-            show();
+            if !show() {
+                crate::log!("[instancia] no window to show (ending): not answering, the new one takes over");
+                continue;
+            }
             // SAFETY: as above.
             let _ = unsafe { SetEvent(answer) };
         }
@@ -108,7 +114,7 @@ pub fn tell_cant_show() {
     unsafe {
         MessageBoxW(
             None,
-            w!("O Eucatur Play já está aberto, mas não respondeu.\n\nProcure o ícone dele perto do relógio do Windows. Se não achar, abra o Gerenciador de Tarefas (Ctrl+Shift+Esc), finalize \"westplay.exe\" e abra o Eucatur Play de novo."),
+            w!("O Eucatur Play já está aberto, mas não respondeu.\n\nAbra o Gerenciador de Tarefas (Ctrl+Shift+Esc), procure \"westplay.exe\" ou \"Eucatur Play\", clique em Finalizar tarefa e abra o Eucatur Play de novo. Não precisa reiniciar o PC."),
             w!("Eucatur Play"),
             MB_OK | MB_ICONINFORMATION,
         );

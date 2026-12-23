@@ -458,11 +458,13 @@ fn main() {
             painel::make(app.handle());
             // Opened again: show this one's window.
             let showing = app.handle().clone();
+            // Answers "shown" only with the window really there (dez/2026, instancia::listen).
             westplay_host::instancia::listen(move || {
-                if let Some(window) = showing.get_webview_window("main") {
-                    let _ = window.unminimize();
-                    let _ = window.show();
+                let Some(window) = showing.get_webview_window("main") else { return false };
+                let _ = window.unminimize();
+                window.show().is_ok() && {
                     let _ = window.set_focus();
+                    true
                 }
             });
             Ok(())
@@ -476,6 +478,14 @@ fn main() {
         // and then it wouldn't open again until the PC restarted.
         if let RunEvent::WindowEvent { label, event: tauri::WindowEvent::Destroyed, .. } = &event {
             if label == "main" {
+                // dez/2026: "só abre uma vez em alguns PCs, depois só reiniciando". Ending waits for the cab's
+                // screen (the host and its WebView2) to stop, and on some PCs that hangs: the app stayed running
+                // with no window, holding the one-at-a-time lock. It ends within a few seconds, whatever hangs.
+                std::thread::spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_secs(6));
+                    westplay_host::log!("[app] ending took too long (the cab's screen stuck): ending now");
+                    std::process::exit(0);
+                });
                 app.exit(0);
             }
         }
