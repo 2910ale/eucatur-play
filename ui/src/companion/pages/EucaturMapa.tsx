@@ -144,6 +144,9 @@ export function EucaturMapa() {
   const rotaMan = useRef<Manobra[] | null>(null)
   const faladas = useRef<Map<string, number>>(new Map())
   const vozRef = useRef(true)
+  // dez/2026: só fala o aparelho que tem a vez (a mesma escolha da Ponte e do GPS do site: /api/play/voz-lider).
+  // Antes o Mapa falava sempre, junto com a Ponte — as duas vozes se atropelavam.
+  const lider = useRef({ sou: true, em: 0 })
   const tickN = useRef(0)
   const [erro, setErro] = useState<string | null>(null)
   const [nome, setNome] = useState<string | null>(null)
@@ -152,6 +155,30 @@ export function EucaturMapa() {
   const [avisoAlerta, setAvisoAlerta] = useState<string | null>(null)
   const [manobra, setManobra] = useState<{ frase: string; dist: string } | null>(null)
   const [vozOn, setVozOn] = useState(true)
+
+  useEffect(() => {
+    if (estado.kind !== 'dentro') return
+    const id = 'mapa-' + Math.random().toString(36).slice(2, 10)
+    const bater = (sair = false) => {
+      void apiComToken<{ ok: boolean; lider?: boolean }>('/api/play/voz-lider', {
+        id,
+        prio: document.hidden ? 1 : 3,
+        sair,
+        nome: 'Mapa do Eucatur Play',
+      }).then(({ data }) => {
+        if (data && data.ok) lider.current = { sou: !!data.lider, em: Date.now() }
+      })
+    }
+    bater()
+    const t = window.setInterval(() => bater(), 5000)
+    const vis = () => bater()
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      window.clearInterval(t)
+      document.removeEventListener('visibilitychange', vis)
+      bater(true)
+    }
+  }, [estado.kind])
 
   useEffect(() => {
     if (estado.kind !== 'dentro' || !box.current) return
@@ -221,8 +248,10 @@ export function EucaturMapa() {
 
       const falar = (txt: string) => {
         if (!vozRef.current || !window.speechSynthesis) return
+        // outro aparelho tem a vez (sem resposta do site há 20 s: fala — melhor em dobro do que mudo)
+        if (!lider.current.sou && Date.now() - lider.current.em < 20000) return
         try {
-          window.speechSynthesis.cancel()
+          // não corta a fala anterior: o Windows enfileira (dez/2026, "as falas se atropelam")
           const u = new SpeechSynthesisUtterance(txt)
           u.lang = 'pt-BR'
           u.rate = 1.02
