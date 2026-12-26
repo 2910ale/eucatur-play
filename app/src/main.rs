@@ -155,12 +155,8 @@ fn open_westplay_support_page() {
 /// asks what it needs (the panel's code, the first time).
 #[tauri::command]
 fn eucatur_install(app: AppHandle) -> Result<(), String> {
-    let installer = app
-        .path()
-        .resource_dir()
-        .map_err(|error| error.to_string())?
-        .join("eucatur")
-        .join("InstaladorEucatur.exe");
+    let installer =
+        app.path().resource_dir().map_err(|error| error.to_string())?.join("eucatur").join("InstaladorEucatur.exe");
     if !installer.exists() {
         return Err("O Instalador Eucatur não veio com esta cópia do Eucatur Play. Reinstale o Eucatur Play.".into());
     }
@@ -325,9 +321,12 @@ fn main() {
     // Eucatur Play: started again as administrator (the game runs as administrator, elevate.rs): the one before
     // it is ending, so it's waited for, a few seconds, and nothing is said if it doesn't end.
     let by_task = westplay_host::elevate::started_by_task(&args);
+    // dez/2026: opened again by itself after its window failed (instancia::recover_when_the_window_fails): the one
+    // before it is ending too, so it's waited for, as above.
+    let reopened = westplay_host::instancia::tries() > 0;
     let mut instance = westplay_host::Instance::claim();
     for _ in 0..40 {
-        if instance.is_some() || !by_task {
+        if instance.is_some() || !(by_task || reopened) {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(250));
@@ -357,6 +356,13 @@ fn main() {
     };
     westplay_host::log::init();
     westplay_host::startup::mark("app: started");
+    // dez/2026: WebView2 browsers left behind by an Eucatur Play that ended by force kept the next one from making
+    // its window ("failed to create webview", 0x80070578): ended before making it, and if it fails anyway, it opens
+    // again by itself (westplay_host::instancia).
+    westplay_host::instancia::clean_up_left_behind();
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        westplay_host::instancia::recover_when_the_window_fails(std::path::PathBuf::from(local).join("app.westplay"));
+    }
     let open_request = Arc::new(OpenRequest::default());
     let accounts = Arc::new(AccountRequests::default());
     let app = tauri::Builder::default()
@@ -484,6 +490,11 @@ fn main() {
                 std::thread::spawn(|| {
                     std::thread::sleep(std::time::Duration::from_secs(6));
                     westplay_host::log!("[app] ending took too long (the cab's screen stuck): ending now");
+                    // dez/2026: its WebView2 browsers too — left running, they kept the next one from opening
+                    let ended = westplay_host::instancia::end_own_browsers();
+                    if ended > 0 {
+                        westplay_host::log!("[app] {ended} WebView2 browser(s) of it ended");
+                    }
                     std::process::exit(0);
                 });
                 app.exit(0);
