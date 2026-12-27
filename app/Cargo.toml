@@ -23,5 +23,9 @@ westplay-host = { path = "../crates/host" }
 westplay-mapdata = { path = "../crates/mapdata" }
 westplay-setup = { path = "../crates/setup" }
 
+[target.'cfg(windows)'.dependencies]
+# dez/2026: reload the window's page when its process crashes (main.rs, recarregar_se_cair)
+webview2-com = "0.39"
+
 [lints]
 workspace = true

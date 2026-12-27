@@ -253,6 +253,59 @@ fn eucatur_login_janela(app: AppHandle, url: String) -> Result<(), String> {
     Ok(())
 }
 
+/// dez/2026: when the window's page process crashes (the player saw Edge's "Não é possível abrir esta página",
+/// STATUS_BREAKPOINT) or hangs, load it again instead of leaving the error page. At most 3 times in 2 minutes,
+/// so a page that crashes as it opens doesn't reload forever.
+#[cfg(windows)]
+fn recarregar_se_cair(window: &tauri::WebviewWindow) {
+    use std::sync::Mutex;
+    use std::time::Instant;
+    static VEZES: Mutex<Vec<Instant>> = Mutex::new(Vec::new());
+    let _ = window.with_webview(|webview| {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_PROCESS_FAILED_KIND, COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE,
+        };
+        use webview2_com::ProcessFailedEventHandler;
+        // SAFETY: the controller is the window's, alive while the window is; the handler and the token are locals
+        // for the call (WebView2 keeps its own reference to the handler).
+        let core = match unsafe { webview.controller().CoreWebView2() } {
+            Ok(core) => core,
+            Err(error) => {
+                westplay_host::log!("[app] não deu para vigiar a página da janela: {error}");
+                return;
+            }
+        };
+        let handler = ProcessFailedEventHandler::create(Box::new(|page, args| {
+            let (Some(page), Some(args)) = (page, args) else { return Ok(()) };
+            let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+            // SAFETY: `args` is the event's, alive through the callback; `kind` is a local it writes.
+            unsafe { args.ProcessFailedKind(&mut kind)? };
+            if kind != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                && kind != COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_UNRESPONSIVE
+            {
+                return Ok(());
+            }
+            let agora = Instant::now();
+            let mut vezes = VEZES.lock().unwrap_or_else(|e| e.into_inner());
+            vezes.retain(|t| agora.duration_since(*t).as_secs() < 120);
+            if vezes.len() >= 3 {
+                westplay_host::log!("[app] a página da janela caiu de novo ({}); não recarrego mais agora", kind.0);
+                return Ok(());
+            }
+            vezes.push(agora);
+            westplay_host::log!("[app] a página da janela caiu ({}); abrindo de novo", kind.0);
+            // SAFETY: `page` is the event's WebView, alive through the callback.
+            unsafe { page.Reload() }
+        }));
+        let mut token = 0;
+        // SAFETY: see above.
+        if let Err(error) = unsafe { core.add_ProcessFailed(&handler, &mut token) } {
+            westplay_host::log!("[app] não deu para vigiar a página da janela: {error}");
+        }
+    });
+}
+
 /// Closes the sign-in window (the player signed in, or gave up).
 #[tauri::command]
 fn eucatur_login_fechar(app: AppHandle) {
@@ -428,6 +481,12 @@ fn main() {
         ])
         .setup(move |app| {
             westplay_host::startup::mark("app: window set up");
+            // dez/2026 ("Não é possível abrir esta página", STATUS_BREAKPOINT, ao rolar a tela de controles): a página
+            // da janela caiu e ficava assim — agora ela se abre de novo sozinha.
+            #[cfg(windows)]
+            if let Some(window) = app.get_webview_window("main") {
+                recarregar_se_cair(&window);
+            }
             // A page that never says it's ready (it failed to load) still shows, rather than nothing at all.
             if let Some(window) = app.get_webview_window("main") {
                 std::thread::spawn(move || {
