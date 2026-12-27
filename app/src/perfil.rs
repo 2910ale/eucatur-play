@@ -110,7 +110,9 @@ fn perfil_conhecido(kind: Kind, dir: &str) -> Option<PathBuf> {
 /// The profiles of a game (`ets2`/`ats`) and their saves.
 #[tauri::command]
 pub async fn eucatur_perfis_saves(jogo: String) -> Result<Vec<PerfilSave>, String> {
-    tauri::async_runtime::spawn_blocking(move || listar(tipo(&jogo))).await.map_err(|error| error.to_string())
+    tauri::async_runtime::spawn_blocking(move || listar(tipo(&jogo)))
+        .await
+        .map_err(|error| error.to_string())
 }
 
 /// A save file's bytes (`game.sii` to edit, `info.sii` for its name). The window decodes them (ui eucaturSave.ts).
