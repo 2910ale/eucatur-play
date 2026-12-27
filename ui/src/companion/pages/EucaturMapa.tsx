@@ -75,6 +75,17 @@ const ALERTAS: { tipo: string; ic: string; nome: string }[] = [
 const ALERTA_IC = Object.fromEntries(ALERTAS.map((a) => [a.tipo, a.ic]))
 
 const T = { bg: '#151c22', casing: '#06090b', road: '#62707d', main: '#a88d45' }
+const CHAVE_ZOOM = 'eucatur-mapa-zoom'
+/** O último zoom escolhido (11 na primeira vez). */
+function zoomGuardado(): number {
+  try {
+    const z = Number(localStorage.getItem(CHAVE_ZOOM))
+    if (Number.isFinite(z) && z >= 3 && z <= 16) return z
+  } catch {
+    // sem armazenamento
+  }
+  return 11
+}
 const w = (a: number, b: number) => ['interpolate', ['exponential', 1.6], ['zoom'], 6, a, 13, b]
 
 /** The game→map projection the GPS uses (gpsPage.js toLngLat): game (x,z) within bounds → [lng,lat]. */
@@ -245,6 +256,15 @@ export function EucaturMapa() {
       map.on('zoomstart', (e: maplibregl.MapLibreEvent & { originalEvent?: unknown }) => {
         if (e.originalEvent) seguindo.current = false
       })
+      // dez/2026: o zoom que a pessoa escolheu fica guardado — o Mapa já abre nele
+      map.on('zoomend', (e: maplibregl.MapLibreEvent & { originalEvent?: unknown }) => {
+        if (!e.originalEvent) return
+        try {
+          localStorage.setItem(CHAVE_ZOOM, String(Math.round(map.getZoom() * 100) / 100))
+        } catch {
+          // sem armazenamento
+        }
+      })
 
       const falar = (txt: string) => {
         if (!vozRef.current || !window.speechSynthesis) return
@@ -280,7 +300,7 @@ export function EucaturMapa() {
           } else meuMarcador.current.setLngLat(ll)
           meuMarcador.current.setRotation((eu.h ?? 0) * 360)
           if (seguindo.current) {
-            map.easeTo({ center: ll, zoom: jaCentrou.current ? Math.max(map.getZoom(), 9) : 11, duration: 700 })
+            map.easeTo({ center: ll, zoom: jaCentrou.current ? map.getZoom() : zoomGuardado(), duration: 700 })
             jaCentrou.current = true
           }
         } else if (meuMarcador.current) {
