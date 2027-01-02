@@ -487,6 +487,10 @@ export const strings: Strings = {
     custom: 'Własne',
     equalizerFooter:
       'WestPlay gra przez głośniki każdej ciężarówki, dostrojone do jej kabiny. Jeśli wolisz inne brzmienie, możesz ustawić, jak brzmią wszystkie aplikacje muzyczne – w każdej ciężarówce.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Niskie',
     mid: 'Średnie',
     high: 'Wysokie',

@@ -501,6 +501,10 @@ export const strings: Strings = {
     custom: 'Tinkinta',
     equalizerFooter:
       'WestPlay groja muziką per kiekvieno sunkvežimio garsiakalbius, suderintus jo kabinai. Jei nori kitokio skambesio, čia gali pakeisti visų muzikos programų garsą visuose sunkvežimiuose.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Žemi',
     mid: 'Vidutiniai',
     high: 'Aukšti',

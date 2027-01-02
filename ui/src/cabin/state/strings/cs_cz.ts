@@ -490,6 +490,10 @@ export const strings: Strings = {
     custom: 'Vlastní',
     equalizerFooter:
       'WestPlay hraje z reproduktorů každého tahače, naladěných na jeho kabinu. Pokud chcete jiný zvuk, můžete si upravit, jak znějí všechny hudební aplikace, a to v každém tahači.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Nízké',
     mid: 'Střední',
     high: 'Vysoké',

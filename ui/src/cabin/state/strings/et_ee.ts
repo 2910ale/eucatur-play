@@ -486,6 +486,10 @@ export const strings: Strings = {
     custom: 'Kohandatud',
     equalizerFooter:
       'WestPlay mängib muusikat iga veoki enda kõlaritest, mis on häälestatud selle kabiini järgi. Kui eelistad teistsugust kõla, saad siin kohandada kõigi muusikarakenduste heli kõigis veokites.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Madal',
     mid: 'Kesk',
     high: 'Kõrge',

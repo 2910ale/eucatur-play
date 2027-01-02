@@ -472,6 +472,10 @@ export const strings: Strings = {
     custom: '사용자 설정',
     equalizerFooter:
       'WestPlay는 트럭마다 달린 스피커로, 그 운전석에 맞춰 조율한 소리로 음악을 재생해요. 다른 소리가 좋다면 여기서 모든 음악 앱의 소리를 바꿀 수 있어요. 모든 트럭에 똑같이 적용돼요.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: '저음',
     mid: '중음',
     high: '고음',

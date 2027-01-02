@@ -473,6 +473,10 @@ export const strings: Strings = {
     custom: 'Tùy chỉnh',
     equalizerFooter:
       'WestPlay phát nhạc qua loa riêng của từng xe tải, được tinh chỉnh cho cabin của xe. Nếu thích âm thanh khác, bạn có thể chỉnh âm thanh của mọi ứng dụng nhạc tại đây, áp dụng cho mọi xe tải.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Trầm',
     mid: 'Trung',
     high: 'Cao',

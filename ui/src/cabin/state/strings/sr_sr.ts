@@ -489,6 +489,10 @@ export const strings: Strings = {
     custom: 'Прилагођено',
     equalizerFooter:
       'WestPlay пушта музику кроз звучнике сваког камиона, подешене за његову кабину. Ако желите другачији звук, можете подесити како звуче све музичке апликације, у сваком камиону.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Ниски',
     mid: 'Средњи',
     high: 'Високи',

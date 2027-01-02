@@ -58,6 +58,10 @@ window.westplayCabSound = (media, say) => {
   // broad bell round 1 kHz, the treble a shelf over 8 kHz); the whole turned down by the most any band lifts, so
   // a boost shapes the sound without pushing it past full. Set as it's changed, gliding (no click).
   let equalizer = { bass: 0, mid: 0, treble: 0 }
+  // Eucatur Play (owner 2027-01-02): the speakers in high quality, told with the tone (Settings › Sound): each
+  // speaker panned simply (equal power) instead of the browser's 3D filter (HRTF), which colours and dulls the
+  // sound; and the limiter only at the very top (a speaker's own level never squashed).
+  let hifi = false
   const TONE = [
     ['bass', { type: 'lowshelf', frequency: 100 }],
     ['mid', { type: 'peaking', frequency: 1000, Q: 0.7 }],
@@ -215,7 +219,9 @@ window.westplayCabSound = (media, say) => {
     const HEADROOM = 10 ** (-2 / 20)
     const out = keep(new GainNode(context, { gain: Math.min(6, Math.max(1, HEADROOM / seat)) }))
     // Never past full: a head right by a speaker is loud, and a limiter keeps it clean (only then).
-    const limiter = keep(new DynamicsCompressorNode(context, { threshold: -3, knee: 0, ratio: 20, attack: 0.003, release: 0.1 }))
+    const limiter = keep(
+      new DynamicsCompressorNode(context, { threshold: hifi ? -0.5 : -3, knee: 0, ratio: 20, attack: 0.003, release: hifi ? 0.05 : 0.1 }),
+    )
     audio.limiter = limiter
     // The walls after the limiter: it would make up what they take.
     out.connect(limiter)
@@ -251,7 +257,7 @@ window.westplayCabSound = (media, say) => {
       const [x, y, z] = speaker.at
       const panner = keep(
         new PannerNode(context, {
-          panningModel: 'HRTF',
+          panningModel: hifi ? 'equalpower' : 'HRTF',
           distanceModel: 'inverse',
           refDistance: NEAR,
           rolloffFactor: 1,
@@ -305,6 +311,10 @@ window.westplayCabSound = (media, say) => {
     },
     equalizer(told) {
       equalizer = Object.fromEntries(TONE.map(([band]) => [band, Number(told?.[band]) || 0]))
+      const wantsHifi = told?.hifi === true
+      // The speakers' way made anew in the other quality.
+      if (wantsHifi !== hifi && audio) audio.wired = undefined
+      hifi = wantsHifi
       setTone(false)
       try {
         wire()

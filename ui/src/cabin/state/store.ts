@@ -101,6 +101,11 @@ interface CabinState {
    * (Recommended, flat): kept with WestPlay's settings, the host sends them. */
   equalizer: Equalizer
   equalizerCustom: boolean
+  /** Eucatur Play (Settings › Sound): the music from the truck's own speakers, heard from the seat (on), and those
+   * speakers in high quality, without the 3D filter that dulls them (off): each its own switch, kept with
+   * WestPlay's settings, the host sends them. */
+  cabSpatial: boolean
+  cabHifi: boolean
   /** Eucatur Play: the Eucatur warnings over the other apps on the truck's screen (the companion's Eucatur page). */
   eucaturAvisosTela: boolean
   /** The screen's brightness (Settings › Appearance): the slider's place, 0 to 1, full at 1. The host scales the
@@ -126,6 +131,8 @@ interface CabinState {
   setEqualizerBand(band: keyof Equalizer, db: number): void
   /** Custom (the curve plays) or Recommended (flat), the curve kept either way. */
   chooseEqualizer(custom: boolean): void
+  setCabSpatial(on: boolean): void
+  setCabHifi(on: boolean): void
   /** The curve flat again. */
   resetEqualizer(): void
   setBrightness(level: number): void
@@ -168,6 +175,8 @@ export const useCabin = create<CabinState>()(
       mapRoads: true,
       equalizer: FLAT,
       equalizerCustom: false,
+      cabSpatial: true,
+      cabHifi: false,
       eucaturAvisosTela: true,
       brightness: 1,
       power: INITIAL_POWER,
@@ -192,6 +201,14 @@ export const useCabin = create<CabinState>()(
       chooseEqualizer: (custom) => {
         set({ equalizerCustom: custom })
         if (isInHost()) postToHost({ type: 'equalizer', custom, ...useCabin.getState().equalizer })
+      },
+      setCabSpatial: (cabSpatial) => {
+        set({ cabSpatial })
+        if (isInHost()) postToHost({ type: 'cabSound', spatial: cabSpatial, hifi: useCabin.getState().cabHifi })
+      },
+      setCabHifi: (cabHifi) => {
+        set({ cabHifi })
+        if (isInHost()) postToHost({ type: 'cabSound', spatial: useCabin.getState().cabSpatial, hifi: cabHifi })
       },
       resetEqualizer: () => {
         set({ equalizer: FLAT })
@@ -552,6 +569,8 @@ function receiveHostMessage(now: () => number): (message: HostMessage) => void {
         useCabin.setState({
           equalizer: toEqualizer(message.equalizer),
           equalizerCustom: message.equalizerCustom === true,
+          cabSpatial: message.cabSpatial !== false,
+          cabHifi: message.cabHifi === true,
           eucaturAvisosTela: message.eucaturAvisosTela !== false,
           mapBuildings: message.buildings !== false,
           mapRoads: message.roads !== false,

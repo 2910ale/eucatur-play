@@ -478,6 +478,10 @@ export const strings: Strings = {
     custom: 'Eigene',
     equalizerFooter:
       'WestPlay spielt die Musik über die Lautsprecher des jeweiligen Lkw ab, abgestimmt auf sein Fahrerhaus. Wenn dir ein anderer Klang lieber ist, kannst du hier einstellen, wie alle Musik-Apps klingen – in jedem Lkw.',
+    spatialSound: 'Räumlicher Kabinenklang',
+    spatialSoundFooter: 'Die Musik kommt aus den Lautsprechern des Lkw, als säßen Sie in der Kabine (und klingt gedämpft mit der Außenkamera). Aus: Sie spielt, wie sie ist, ohne Effekt.',
+    highQuality: 'Hohe Qualität',
+    highQualityFooter: 'Behält den räumlichen Klang ohne den 3D-Filter, der der Musik die Klarheit nimmt.',
     low: 'Tiefen',
     mid: 'Mitten',
     high: 'Höhen',

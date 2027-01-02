@@ -471,6 +471,10 @@ export const strings: Strings = {
     custom: 'Custom',
     equalizerFooter:
       'WestPlay plays your music through each truck’s own speakers, tuned for its cab. If you prefer a different sound, you can customize how every music app sounds, in every truck.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Low',
     mid: 'Mid',
     high: 'High',

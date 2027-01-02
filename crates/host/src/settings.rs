@@ -111,7 +111,7 @@ impl Default for MapSettings {
 /// The sound the players play: its tone (the cab's Settings › Equalizer), the same in every truck. As iOS's
 /// AirPods have it (owner 2026-10-22): Recommended, the speakers as tuned, or Custom, the player's own curve
 /// (kept while Recommended plays).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct SoundSettings {
     /// The player's own curve.
@@ -123,6 +123,20 @@ pub struct SoundSettings {
     /// Which of a coach's speakers play (the companion's Truck Screen page).
     #[serde(deserialize_with = "lenient")]
     pub coach: CoachSpeakers,
+    /// Eucatur Play (owner 2027-01-02, Settings › Sound): the music from the truck's own speakers, heard from the
+    /// driver's seat and muffled from outside the cab (on, as before); off, the sound as it is.
+    #[serde(deserialize_with = "lenient")]
+    pub spatial: bool,
+    /// Eucatur Play (owner 2027-01-02, Settings › Sound, apart from the spatial sound): the speakers without the
+    /// 3D filter that takes the sound's clarity (see [`crate::speakers::Equalizer::hifi`]). Off, as before.
+    #[serde(deserialize_with = "lenient")]
+    pub hifi: bool,
+}
+
+impl Default for SoundSettings {
+    fn default() -> Self {
+        Self { equalizer: Default::default(), custom: false, coach: Default::default(), spatial: true, hifi: false }
+    }
 }
 
 /// Which of a coach's speakers play (owner 2026-11-13: a setting of the companion's, not the cab's, as real coaches
@@ -139,7 +153,8 @@ pub enum CoachSpeakers {
 impl SoundSettings {
     /// The tone the players play: the curve if Custom is chosen, flat if Recommended.
     pub fn playing(&self) -> crate::speakers::Equalizer {
-        if self.custom { self.equalizer.clamped() } else { crate::speakers::Equalizer::default() }
+        let curve = if self.custom { self.equalizer.clamped() } else { crate::speakers::Equalizer::default() };
+        crate::speakers::Equalizer { hifi: self.hifi, ..curve }
     }
 }
 
@@ -551,9 +566,11 @@ mod tests {
             },
             graphics: GraphicsSettings { gpu: Some("10de:2702:00000000:161".into()) },
             sound: SoundSettings {
-                equalizer: crate::speakers::Equalizer { bass: -3, mid: 1, treble: 2 },
+                equalizer: crate::speakers::Equalizer { bass: -3, mid: 1, treble: 2, hifi: false },
                 custom: true,
                 coach: CoachSpeakers::Passengers,
+                spatial: false,
+                hifi: true,
             },
             eucatur: EucaturSettings { avisos_tela: false, avisos_por_cima: true },
             map: MapSettings { buildings: false, roads: false, fast: true },

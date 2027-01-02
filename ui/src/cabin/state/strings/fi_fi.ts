@@ -497,6 +497,10 @@ export const strings: Strings = {
     custom: 'Muokattu',
     equalizerFooter:
       'WestPlay soittaa musiikin jokaisen rekan omista kaiuttimista, jotka on viritetty sen ohjaamoon. Jos haluat erilaisen äänen, voit säätää täällä kaikkien musiikkiappien äänen kaikissa rekoissa.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Matala',
     mid: 'Keski',
     high: 'Korkea',

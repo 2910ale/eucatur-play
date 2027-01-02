@@ -487,6 +487,10 @@ export const strings: Strings = {
     custom: 'Власний',
     equalizerFooter:
       'WestPlay грає музику через штатні динаміки кожної вантажівки, налаштовані під її кабіну. Якщо хочеться іншого звучання, налаштуйте звук усіх музичних програм — одразу для всіх вантажівок.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Низькі',
     mid: 'Середні',
     high: 'Високі',

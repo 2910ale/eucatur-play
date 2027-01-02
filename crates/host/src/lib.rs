@@ -974,7 +974,18 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 Some(PageMessage::Equalizer { equalizer: curve, custom }) => {
                     let mut settings = config.settings.get();
                     // The cab's tone only: the companion's coach choice kept.
-                    let sound = settings::SoundSettings { equalizer: curve.clamped(), custom, ..settings.sound };
+                    let sound = settings::SoundSettings { equalizer: crate::speakers::Equalizer { hifi: false, ..curve.clamped() }, custom, ..settings.sound };
+                    equalizer = sound.playing();
+                    if settings.sound != sound {
+                        settings.sound = sound;
+                        config.settings.set(settings.clone());
+                        (config.on_settings)(&settings);
+                    }
+                }
+                // Eucatur Play: the spatial sound and the high quality, each its own switch (Settings › Sound).
+                Some(PageMessage::CabSound { spatial, hifi }) => {
+                    let mut settings = config.settings.get();
+                    let sound = settings::SoundSettings { spatial, hifi, ..settings.sound };
                     equalizer = sound.playing();
                     if settings.sound != sound {
                         settings.sound = sound;
@@ -1703,8 +1714,11 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
             let head = speakers::Head::of(telemetry).turned(turn);
             // The truck's speakers: a coach's driver's or its passengers' as the companion's setting chooses; its
             // parts' for a truck whose speakers come with them (none until they're found), else its own.
+            let sound_now = config.settings.get().sound;
             let truck_speakers = match (&coach_sets, &part_speakers) {
-                (Some((driver, passengers)), _) => Some(match config.settings.get().sound.coach {
+                // Eucatur Play: the spatial sound off in Settings › Sound: the sound as it is.
+                _ if !sound_now.spatial => None,
+                (Some((driver, passengers)), _) => Some(match sound_now.coach {
                     settings::CoachSpeakers::Driver => driver.as_slice(),
                     settings::CoachSpeakers::Passengers => passengers.as_slice(),
                 }),
@@ -1713,22 +1727,22 @@ pub fn run(mut config: Config, stop: Arc<AtomicBool>) -> Result<(), Error> {
                 _ => speakers::in_truck(truck.id.as_str()),
             };
             if let Some(player) = &youtube {
-                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                let _ = player.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
             if let Some(player) = &apple_music {
-                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                let _ = player.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
             if let Some(player) = &youtube_music {
-                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                let _ = player.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
             if let Some(player) = &spotify {
-                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                let _ = player.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
             if let Some(player) = &music_player {
-                let _ = player.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                let _ = player.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
             if let Some(browser) = &mut safari {
-                browser.cab(truck_speakers, head, outside, distance, equalizer, spectrum);
+                browser.cab(truck_speakers, head, outside && sound_now.spatial, distance, equalizer, spectrum);
             }
         }
 
@@ -2328,6 +2342,8 @@ fn settings_message(settings: &settings::Settings) -> String {
         "iconStyle": settings.look.icon_style,
         "equalizer": settings.sound.equalizer.clamped(),
         "equalizerCustom": settings.sound.custom,
+        "cabSpatial": settings.sound.spatial,
+        "cabHifi": settings.sound.hifi,
         "eucaturAvisosTela": settings.eucatur.avisos_tela,
         "buildings": settings.map.buildings,
         "roads": settings.map.roads,
@@ -2396,6 +2412,14 @@ enum PageMessage {
         equalizer: speakers::Equalizer,
         #[serde(default)]
         custom: bool,
+    },
+    /// Eucatur Play: the spatial sound (the truck's speakers) and its high quality, each on or off, set in the
+    /// cab's Settings › Sound.
+    CabSound {
+        #[serde(default = "yes")]
+        spatial: bool,
+        #[serde(default)]
+        hifi: bool,
     },
     /// The music's spectrum wanted (the cab's Equalizer open) or not: the players measure it, and it's passed
     /// on to the page as they say it.
@@ -2485,6 +2509,11 @@ impl From<PageRouteAction> for westplay_shared::RouteAction {
 /// `{"type":"westplay","open":true}`: open (or close) WestPlay on the truck's screen.
 fn westplay_message(open: bool) -> String {
     serde_json::json!({ "type": "westplay", "open": open }).to_string()
+}
+
+/// A switch the page may leave out that is on unless it says so.
+fn yes() -> bool {
+    true
 }
 
 fn parse_page_message(message: &str) -> Option<PageMessage> {
@@ -2726,7 +2755,7 @@ mod tests {
         assert_eq!(
             parse_page_message(r#"{"type":"equalizer","bass":-3,"mid":0,"treble":2,"custom":true}"#),
             Some(PageMessage::Equalizer {
-                equalizer: crate::speakers::Equalizer { bass: -3, mid: 0, treble: 2 },
+                equalizer: crate::speakers::Equalizer { bass: -3, mid: 0, treble: 2, hifi: false },
                 custom: true
             })
         );
@@ -2734,7 +2763,7 @@ mod tests {
         assert_eq!(
             parse_page_message(r#"{"type":"equalizer","bass":4}"#),
             Some(PageMessage::Equalizer {
-                equalizer: crate::speakers::Equalizer { bass: 4, mid: 0, treble: 0 },
+                equalizer: crate::speakers::Equalizer { bass: 4, mid: 0, treble: 0, hifi: false },
                 custom: false
             })
         );
@@ -2905,7 +2934,7 @@ mod tests {
             })
         );
         settings.screen.truck_strip = crate::settings::TruckStrip::Off;
-        settings.sound.equalizer = crate::speakers::Equalizer { bass: -9, mid: 2, treble: 6 };
+        settings.sound.equalizer = crate::speakers::Equalizer { bass: -9, mid: 2, treble: 6, hifi: false };
         settings.look.wallpaper = Some("custom:Dusk".into());
         settings.look.icon_set = Some("Retro".into());
         settings.language = crate::settings::LanguageCode::new("de_de");
@@ -2919,7 +2948,7 @@ mod tests {
         // The curve is kept whichever is chosen; what plays is it, with Custom only.
         assert_eq!(settings.sound.playing(), crate::speakers::Equalizer::default());
         settings.sound.custom = true;
-        assert_eq!(settings.sound.playing(), crate::speakers::Equalizer { bass: -6, mid: 2, treble: 6 });
+        assert_eq!(settings.sound.playing(), crate::speakers::Equalizer { bass: -6, mid: 2, treble: 6, hifi: false });
     }
 
     #[test]

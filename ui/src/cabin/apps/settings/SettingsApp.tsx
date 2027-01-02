@@ -538,13 +538,26 @@ function NowPlayingPage() {
   )
 }
 
-/** Sound: the Equalizer (more of the sound's settings may come here). */
+/** Sound: the Equalizer, and (Eucatur Play, owner 2027-01-02) the spatial sound and its high quality, each its own
+ * switch (high quality only matters while the spatial sound is on). */
 function SoundPage() {
   const text = useText()
   const open = useSettings((state) => state.open)
   const custom = useCabin((state) => state.equalizerCustom)
+  const spatial = useCabin((state) => state.cabSpatial)
+  const hifi = useCabin((state) => state.cabHifi)
+  const setSpatial = useCabin((state) => state.setCabSpatial)
+  const setHifi = useCabin((state) => state.setCabHifi)
   return (
     <Page title={text.settings.sound}>
+      <Group footer={text.settings.spatialSoundFooter}>
+        <SwitchRow label={text.settings.spatialSound} on={spatial} onToggle={setSpatial} />
+      </Group>
+      {spatial && (
+        <Group footer={text.settings.highQualityFooter}>
+          <SwitchRow label={text.settings.highQuality} on={hifi} onToggle={setHifi} />
+        </Group>
+      )}
       <Group>
         <NavRow
           label={text.settings.equalizer}

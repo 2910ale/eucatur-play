@@ -478,6 +478,10 @@ export const strings: Strings = {
     custom: 'Tilpasset',
     equalizerFooter:
       'WestPlay spiller musikken gennem hver lastbils egne højttalere, afstemt efter førerhuset. Foretrækker du en anden lyd, kan du her indstille, hvordan alle musikapps lyder – i alle lastbiler.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Lav',
     mid: 'Mellem',
     high: 'Høj',

@@ -485,6 +485,10 @@ export const strings: Strings = {
     custom: 'Egyéni',
     equalizerFooter:
       'A WestPlay minden kamionban annak saját hangszóróin szól, a fülkéhez hangolva. Ha más hangzást szeretnél, beállíthatod, hogyan szóljon minden zenei app, minden kamionban.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Mély',
     mid: 'Közép',
     high: 'Magas',

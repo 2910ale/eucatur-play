@@ -468,6 +468,10 @@ export interface Strings {
     recommended: string
     custom: string
     equalizerFooter: string
+    spatialSound: string
+    spatialSoundFooter: string
+    highQuality: string
+    highQualityFooter: string
     low: string
     mid: string
     high: string

@@ -477,6 +477,10 @@ export const strings: Strings = {
     custom: 'მორგებული',
     equalizerFooter:
       'WestPlay მუსიკას თითოეული სატვირთოს საკუთარი დინამიკებით უკრავს, მისი კაბინისთვის აწყობილს. თუ სხვა ჟღერადობა გირჩევნიათ, აქ შეგიძლიათ ყველა მუსიკალური აპის ხმა მოარგოთ – ყველა სატვირთოში.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'დაბალი',
     mid: 'საშუალო',
     high: 'მაღალი',

@@ -478,6 +478,10 @@ export const strings: Strings = {
     custom: 'Προσαρμοσμένο',
     equalizerFooter:
       'Το WestPlay παίζει τη μουσική από τα ηχεία κάθε φορτηγού, ρυθμισμένα για την καμπίνα του. Αν προτιμάς άλλον ήχο, μπορείς να ρυθμίσεις εδώ πώς ακούγονται όλες οι εφαρμογές μουσικής, σε κάθε φορτηγό.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Χαμηλά',
     mid: 'Μεσαία',
     high: 'Υψηλά',

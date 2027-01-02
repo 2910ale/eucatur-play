@@ -473,6 +473,10 @@ export const strings: Strings = {
     custom: 'Özel',
     equalizerFooter:
       'WestPlay müziği her çekicinin kendi hoparlörlerinden, o kabine göre ayarlanmış olarak çalar. Farklı bir ses istersen tüm müzik uygulamalarının sesini buradan, her çekicide geçerli olacak şekilde ayarlayabilirsin.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Düşük',
     mid: 'Orta',
     high: 'Yüksek',

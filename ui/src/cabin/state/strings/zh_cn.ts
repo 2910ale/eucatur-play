@@ -473,6 +473,10 @@ export const strings: Strings = {
     custom: '自定',
     equalizerFooter:
       'WestPlay 通过每辆卡车自己的扬声器播放音乐，并按其驾驶室调校。如果你想要不同的声音，可以在这里调整所有音乐 App 的音效，对每辆卡车都有效。',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: '低音',
     mid: '中音',
     high: '高音',

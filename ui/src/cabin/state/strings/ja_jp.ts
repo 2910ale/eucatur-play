@@ -473,6 +473,10 @@ export const strings: Strings = {
     custom: 'カスタム',
     equalizerFooter:
       'WestPlayは、トラックごとのスピーカーで、そのキャビンに合わせて調整した音で音楽を再生します。別の音が好みなら、すべての音楽Appの音をここで調整できます。設定はすべてのトラックに適用されます。',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: '低音',
     mid: '中音',
     high: '高音',

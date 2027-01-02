@@ -498,6 +498,10 @@ export const strings: Strings = {
     custom: 'Pielāgots',
     equalizerFooter:
       'WestPlay atskaņo mūziku caur katra kravas auto skaļruņiem, kas noskaņoti tā kabīnei. Ja tev labāk patīk cita skaņa, šeit vari pielāgot visu mūzikas lietotņu skanējumu visos automobiļos.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Zemās',
     mid: 'Vidējās',
     high: 'Augstās',

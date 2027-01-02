@@ -486,6 +486,10 @@ export const strings: Strings = {
     custom: 'Personalizado',
     equalizerFooter:
       'O WestPlay reproduz a música pelos altifalantes de cada camião, afinados para a respetiva cabina. Se preferir outro som, pode personalizar o som de todas as apps de música, em todos os camiões.',
+    spatialSound: 'Som Espacial da Cabine',
+    spatialSoundFooter: 'A música sai dos alto-falantes do caminhão, como se você estivesse sentado na cabine (e fica abafada com a câmera de fora). Desligado, ela toca como é, sem efeito.',
+    highQuality: 'Alta Qualidade',
+    highQualityFooter: 'Mantém o som espacial sem o filtro 3D que tira a nitidez da música.',
     low: 'Graves',
     mid: 'Médios',
     high: 'Agudos',

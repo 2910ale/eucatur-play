@@ -114,6 +114,10 @@ export type HostMessage =
       /** The player's own tone curve (Settings › Equalizer), and whether it plays (Custom) or not (Recommended). */
       equalizer?: Equalizer
       equalizerCustom?: boolean
+      /** Eucatur Play (Settings › Sound): the spatial sound of the truck's speakers (default on), and its high
+       * quality (default off). */
+      cabSpatial?: boolean
+      cabHifi?: boolean
       /** Eucatur Play: the Eucatur warnings shown on the truck's screen over the other apps (default on). */
       eucaturAvisosTela?: boolean
       /** The language chosen in the companion (a game code, `de_de`); `null`: the game's. */
@@ -328,6 +332,9 @@ export type PageMessage =
   | ({ type: 'equalizer'; custom: boolean } & Equalizer)
   /** The music's spectrum wanted (Settings › Equalizer open) or not: the host answers `spectrum` as it plays. */
   | { type: 'spectrum'; on: boolean }
+  /** Eucatur Play: the spatial sound (the truck's speakers) and its high quality, set in Settings › Sound, each on
+   * or off; kept with WestPlay's settings and played by every player. */
+  | { type: 'cabSound'; spatial: boolean; hifi: boolean }
   /** The screen's brightness, set in Settings › Appearance: the slider's place, 0 to 1. The host scales the light of
    * the whole frame the game shows with it (crates/host brightness.rs). */
   | { type: 'brightness'; level: number }

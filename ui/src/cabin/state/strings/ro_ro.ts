@@ -503,6 +503,10 @@ export const strings: Strings = {
     custom: 'Personalizat',
     equalizerFooter:
       'WestPlay redă muzica prin difuzoarele fiecărui camion, reglate pentru cabina lui. Dacă preferi alt sunet, poți personaliza cum sună toate aplicațiile de muzică, în toate camioanele.',
+    spatialSound: 'Cab Spatial Sound',
+    spatialSoundFooter: "Music plays from the truck's own speakers, as if you were sitting in the cab (and muffled with the outside camera). Off, it plays as it is, with no effect.",
+    highQuality: 'High Quality',
+    highQualityFooter: "Keeps the spatial sound without the 3D filter that takes the music's clarity.",
     low: 'Joase',
     mid: 'Medii',
     high: 'Înalte',

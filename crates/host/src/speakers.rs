@@ -1288,6 +1288,11 @@ pub struct Equalizer {
     pub bass: i8,
     pub mid: i8,
     pub treble: i8,
+    /// Eucatur Play (owner 2027-01-02): the truck's speakers in high quality, as the player's Settings › Sound
+    /// chooses: the speakers panned simply, without the browser's 3D filter (HRTF) that dulls the sound, and the
+    /// limiter only at the very top. Told to the players with the tone; never part of the player's kept curve.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub hifi: bool,
 }
 
 impl Equalizer {
@@ -1297,7 +1302,7 @@ impl Equalizer {
     /// Each band within [`Equalizer::MOST`] either way.
     pub fn clamped(self) -> Self {
         let clamp = |db: i8| db.clamp(-Self::MOST, Self::MOST);
-        Self { bass: clamp(self.bass), mid: clamp(self.mid), treble: clamp(self.treble) }
+        Self { bass: clamp(self.bass), mid: clamp(self.mid), treble: clamp(self.treble), hifi: self.hifi }
     }
 }
 
@@ -1509,8 +1514,8 @@ mod tests {
 
     #[test]
     fn keeps_the_tone_within_a_car_stereos_range() {
-        let wild = Equalizer { bass: -40, mid: 3, treble: 100 };
-        assert_eq!(wild.clamped(), Equalizer { bass: -6, mid: 3, treble: 6 });
+        let wild = Equalizer { bass: -40, mid: 3, treble: 100, hifi: false };
+        assert_eq!(wild.clamped(), Equalizer { bass: -6, mid: 3, treble: 6, hifi: false });
         assert_eq!(Equalizer::default().clamped(), Equalizer::default());
     }
 
